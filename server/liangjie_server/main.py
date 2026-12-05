@@ -6,8 +6,10 @@ from sqlalchemy.orm import sessionmaker
 
 from . import __version__
 from .config import Settings, get_settings
+from .content_import import import_content
 from .db import make_engine, run_migrations
-from .routers import health
+from .routers import auth, curriculum, health, users
+from .security import load_or_create_secret
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -16,10 +18,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     run_migrations(database_url)
     engine = make_engine(database_url)
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    if settings.import_content:
+        with session_factory() as session:
+            import_content(session)
 
     app = FastAPI(title="LiangJie server", version=__version__)
+    app.state.settings = settings
     app.state.engine = engine
-    app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    app.state.session_factory = session_factory
+    app.state.secret = load_or_create_secret(settings.resolved_data_dir())
 
     app.add_middleware(
         CORSMiddleware,
@@ -28,5 +36,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    app.include_router(health.router, prefix="/v1")
+    for router in (health.router, auth.router, users.router, curriculum.router):
+        app.include_router(router, prefix="/v1")
     return app

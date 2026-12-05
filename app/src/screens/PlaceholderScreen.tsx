@@ -1,6 +1,6 @@
 const ARRIVES: Record<string, string> = {
   Course: "W3", Review: "W2", Learn: "W2 and W4", Pronounce: "W4",
-  Write: "W2 and W4", Read: "W2", Tests: "W5", Progress: "W3", Settings: "W1",
+  Write: "W2 and W4", Read: "W2", Tests: "W5", Progress: "W3",
 };
 
 export function PlaceholderScreen({ title }: { title: string }) {

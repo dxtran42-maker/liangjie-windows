@@ -1,28 +1,58 @@
 /**
- * W0 preview of the Today screen layout. The blocks and week shown here are
- * static examples from the study plan (Level 1, week 7); W3 wires them to the
- * curriculum and session data.
+ * Today: where the learner is in the course and what today's study holds.
+ * W1 shows the live week, routine and new words; W3 adds the timed session.
  */
-const BLOCKS = [
-  { name: "Review", minutes: 10 },
-  { name: "New", minutes: 10 },
-  { name: "Listen", minutes: 10 },
-  { name: "Speak", minutes: 10 },
-  { name: "Write", minutes: 5 },
-];
+import { useApi } from "../hooks/useApi";
+import { useUser } from "../hooks/useSession";
+import { currentWeek, getLevel, getWeek } from "../services/curriculumService";
+import { ToneText } from "../components/ToneText";
+
+function greeting(now = new Date()): string {
+  const hour = now.getHours();
+  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+}
 
 export function TodayScreen({ serverOnline }: { serverOnline: boolean }) {
+  const user = useUser();
+  const level = user.settings.current_level;
+  const detail = useApi(() => getLevel(level), [level]);
+  const totalWeeks = detail.state === "ready" ? Math.max(detail.data.weeks.length, 1) : 24;
+  const week = currentWeek(user.settings.start_date, totalWeeks);
+  const weekDetail = useApi(() => getWeek(level, week), [level, week]);
+
+  if (detail.state === "error") return <p className="form-error" role="alert">{detail.message}</p>;
+
+  const theme = weekDetail.state === "ready" ? weekDetail.data.week.theme : "";
+  const words = weekDetail.state === "ready" ? weekDetail.data.words : [];
+  const routine = detail.state === "ready" ? detail.data.routine : [];
+  const minutes = routine.reduce((sum, block) => sum + block.minutes, 0);
+
   return (
     <section aria-labelledby="today-title">
-      <p className="eyebrow" id="today-title">Level 1 · Week 7 · Food and drink</p>
-      <div className="hero">
-        <p className="hero-hanzi" lang="zh-Hans">吃 喝</p>
-        <span className="hero-gloss">chī, hē: this week's key words</span>
-      </div>
+      <p className="eyebrow">
+        {greeting()}, {user.display_name}
+      </p>
+      <h1 className="page-title" id="today-title">
+        Level {level} · Week {week}
+        {theme && <span className="page-title-sub"> · {theme}</span>}
+      </h1>
+      {!user.settings.start_date && (
+        <p className="hint">Set your course start date in Settings and Today follows the calendar.</p>
+      )}
+
+      {words.length > 0 && (
+        <div className="hero">
+          <p className="hero-hanzi" lang="zh-Hans">{words.slice(0, 2).map((w) => w.simplified).join(" ")}</p>
+          <span className="hero-gloss">
+            <ToneText pinyin={words.slice(0, 2).map((w) => w.pinyin).join(", ")} /> : two of this week's {words.length} new words
+          </span>
+        </div>
+      )}
+
       <div className="blocks">
-        {BLOCKS.map((block, index) => (
-          <div className="block" key={block.name} data-current={index === 0}>
-            <div className="block-name">{block.name}</div>
+        {routine.map((block, index) => (
+          <div className="block" key={block.kind} data-current={index === 0} title={block.detail}>
+            <div className="block-name">{block.title}</div>
             <div className="block-min">{block.minutes} min</div>
           </div>
         ))}
@@ -32,14 +62,34 @@ export function TodayScreen({ serverOnline }: { serverOnline: boolean }) {
       </div>
       <div className="start-row">
         <button type="button" className="start" disabled>
-          Start session
+          Start {minutes ? `${minutes}-minute ` : ""}session
         </button>
         <span className="start-note">
-          {serverOnline
-            ? "The daily session arrives in W3. This is a layout preview."
-            : "Start the server to begin."}
+          {serverOnline ? "The timed daily session arrives in W3." : "Start the server to begin."}
         </span>
       </div>
+
+      {weekDetail.state === "ready" && (
+        <div className="panel week-panel">
+          <h2>This week</h2>
+          <dl className="week-facts">
+            <dt>Grammar</dt>
+            <dd>{weekDetail.data.week.grammar}</dd>
+            <dt>You produce</dt>
+            <dd>{weekDetail.data.week.produce}</dd>
+          </dl>
+          {words.length > 0 && (
+            <ul className="word-chips" aria-label="New words this week">
+              {words.map((w) => (
+                <li key={w.id} title={w.meaning}>
+                  <span lang="zh-Hans" className="chip-hanzi">{w.simplified}</span>
+                  <ToneText pinyin={w.pinyin} tones={w.tones} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }
