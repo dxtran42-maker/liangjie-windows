@@ -88,8 +88,6 @@ button { font: inherit; color: inherit; }
 .start:disabled { opacity: 0.5; cursor: not-allowed; }
 .start-note { color: var(--ink-soft); font-size: 14px; }
 
-.placeholder { color: var(--ink-soft); }
-.placeholder h1 { font-family: var(--font-display); color: var(--ink); font-weight: 600; }
 
 /* Shared page pieces (W1) */
 .page-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; margin: 0 0 var(--space-4); }
@@ -460,3 +458,24 @@ button.deck-tile:hover { border-color: var(--cinnabar); }
 .grammar-result p { margin: 0; }
 .grammar-actions { justify-content: space-between; }
 @media (max-width: 1100px) { .lab-card { grid-template-columns: 1fr; } .tone-options { grid-template-columns: repeat(2, 1fr); } }
+
+/* W5: tests */
+.test-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.test-card { margin: 0; }
+.test-card[data-passed="true"] { border-color: var(--jade); }
+.test-head { display: flex; justify-content: space-between; align-items: center; }
+.test-head h2 { margin: 0; }
+.badge-jade { color: var(--jade); border-color: var(--jade); }
+.test-steps { list-style: none; display: flex; gap: var(--space-2); margin: 0; padding: 0; font-size: 13px; }
+.test-steps li { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--ink-faint); color: var(--ink-soft); }
+.test-steps li[data-state="current"] { border-color: var(--cinnabar); color: var(--cinnabar); font-weight: 600; }
+.test-steps li[data-state="done"] { background: var(--paper-sunken); }
+.test-question { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
+.test-question .answer-line, .test-question .pieces { width: 100%; justify-content: center; }
+.option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; max-width: 640px; }
+.option {
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius); border: 1px solid var(--ink-faint);
+  background: var(--paper-raised); cursor: pointer; text-align: left;
+}
+.option:hover { border-color: var(--cinnabar); }
+.test-result .tutor { margin-bottom: var(--space-4); }

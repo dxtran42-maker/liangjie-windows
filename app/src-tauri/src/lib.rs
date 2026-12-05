@@ -1,13 +1,65 @@
 // LiangJie desktop shell.
 //
-// W0 keeps the shell minimal: it hosts the React interface and opens external
-// links. The local FastAPI server is started separately during development
-// (see scripts/dev.ps1); bundling and auto-starting it ships in W5.
+// Hosts the React interface and, in the installed app, starts the bundled
+// local server (resources/server/liangjie-server.exe) with no console window,
+// then stops it when LiangJie closes. During development (debug builds) the
+// server is started separately by scripts/dev.ps1, so nothing is spawned here.
+
+use std::process::{Child, Command};
+use std::sync::Mutex;
+
+use tauri::{Manager, RunEvent};
+
+/// The running server, kept so it can be stopped when the app exits.
+struct ServerProcess(Mutex<Option<Child>>);
+
+fn start_server(app: &tauri::AppHandle) -> Option<Child> {
+    if cfg!(debug_assertions) {
+        return None;
+    }
+    let dir = app.path().resource_dir().ok()?.join("server");
+    let exe = dir.join(if cfg!(windows) { "liangjie-server.exe" } else { "liangjie-server" });
+    if !exe.exists() {
+        return None;
+    }
+    let mut command = Command::new(exe);
+    command.current_dir(&dir);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    // If another copy of the server already holds the port, this one exits by
+    // itself and the app uses the running one.
+    command.spawn().ok()
+}
+
+fn stop_server(app: &tauri::AppHandle) {
+    if let Some(state) = app.try_state::<ServerProcess>() {
+        if let Ok(mut guard) = state.0.lock() {
+            if let Some(mut child) = guard.take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .run(tauri::generate_context!())
-        .expect("error while running the LiangJie application");
+        .setup(|app| {
+            let child = start_server(app.handle());
+            app.manage(ServerProcess(Mutex::new(child)));
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building the LiangJie application")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                stop_server(app);
+            }
+        });
 }

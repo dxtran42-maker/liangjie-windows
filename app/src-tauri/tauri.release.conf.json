@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "../../server/dist/liangjie-server/": "server/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    },
+    "shortDescription": "LiangJie, a personal Mandarin tutor",
+    "longDescription": "LiangJie runs a five-level HSK 3.0 Mandarin study plan with a daily timed session, flashcards, tones, stroke order, handwriting, reading and self-tests."
+  }
+}

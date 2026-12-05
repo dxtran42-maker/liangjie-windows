@@ -85,6 +85,8 @@ class Drill(BaseModel):
     id: str
     pattern_number: int | None
     pattern: str
+    # The course week the pattern or dialogue is taught.
+    week: int
     chinese: str
     pinyin: str
     english: str
@@ -127,7 +129,7 @@ def grammar_drills(user: UserDep, session: SessionDep, level: int | None = Query
     drills: list[Drill] = []
     for g in session.scalars(select(GrammarPoint).where(GrammarPoint.level == level, GrammarPoint.week <= week).order_by(GrammarPoint.number)):
         pieces = split_for_drill(g.example)
-        drills.append(Drill(id=f"{level}:{g.number}", pattern_number=g.number, pattern=g.pattern, chinese=g.example,
+        drills.append(Drill(id=f"{level}:{g.number}", pattern_number=g.number, pattern=g.pattern, week=g.week, chinese=g.example,
                             pinyin=g.pinyin, english=g.meaning, pieces=pieces, shuffled=_shuffle(pieces, g.example)))
     for d in session.scalars(select(Dialogue).where(Dialogue.level == level, Dialogue.week <= week).order_by(Dialogue.number)):
         for i, line in enumerate(d.lines):
@@ -136,7 +138,7 @@ def grammar_drills(user: UserDep, session: SessionDep, level: int | None = Query
                 pieces = split_for_drill(sentence)
                 if len(pieces) < 3:
                     continue
-                drills.append(Drill(id=f"{level}:d{d.number}.{i}.{j}", pattern_number=None, pattern=f"Dialogue {d.number}: {d.title}",
+                drills.append(Drill(id=f"{level}:d{d.number}.{i}.{j}", pattern_number=None, pattern=f"Dialogue {d.number}: {d.title}", week=d.week,
                                     chinese=sentence, pinyin=line["pinyin"], english=line["english"], pieces=pieces,
                                     shuffled=_shuffle(pieces, sentence)))
     return drills

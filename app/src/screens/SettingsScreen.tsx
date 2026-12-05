@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { friendlyMessage } from "../api/errors";
 import { useSession, useUser } from "../hooks/useSession";
+import { useApi } from "../hooks/useApi";
 import { changePassword, type StudySettings } from "../services/authService";
+import { createBackup, getBackups, revealInExplorer } from "../services/backupService";
 
 const LEVEL_NAMES = ["Beginner", "Advanced beginner", "Intermediate", "Advanced intermediate", "Advanced"];
 
@@ -108,6 +110,8 @@ export function SettingsScreen() {
 
       <PasswordPanel />
 
+      <BackupPanel />
+
       <div className="panel">
         <h2>Account</h2>
         <p className="muted">Signed in as <strong>{user.username}</strong>.</p>
@@ -152,5 +156,49 @@ function PasswordPanel() {
         <button type="submit" className="secondary">Change password</button>
       </div>
     </form>
+  );
+}
+
+function BackupPanel() {
+  const [round, setRound] = useState(0);
+  const list = useApi(() => getBackups(), [round]);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function backUpNow() {
+    setBusy(true);
+    try {
+      const made = await createBackup();
+      setMessage({ ok: true, text: `Saved ${made.name}.` });
+      setRound((r) => r + 1);
+    } catch (caught) {
+      setMessage({ ok: false, text: friendlyMessage(caught) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const latest = list.state === "ready" ? list.data.backups[0] : undefined;
+  return (
+    <div className="panel">
+      <h2>Backups</h2>
+      <p className="muted small">
+        LiangJie copies your progress once a day when it starts and keeps the last 14 copies.
+        To restore one, close LiangJie, copy the backup over <code>liangjie.db</code> in your LiangJie folder, and start it again.
+      </p>
+      {list.state === "ready" && (
+        <p className="small">
+          {latest ? `Latest: ${latest.created_at.toLocaleString()} (${Math.max(1, Math.round(latest.size_bytes / 1024))} KB), ${list.data.backups.length} kept.` : "No backups yet."}
+          <br /><span className="muted">{list.data.folder}</span>
+        </p>
+      )}
+      {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+      <div className="form-actions">
+        <button type="button" className="secondary" disabled={busy} onClick={() => void backUpNow()}>{busy ? "Backing up…" : "Back up now"}</button>
+        {list.state === "ready" && latest && (
+          <button type="button" className="link-button" onClick={() => void revealInExplorer(`${list.data.folder}\\${latest.name}`)}>Show in Explorer</button>
+        )}
+      </div>
+    </div>
   );
 }

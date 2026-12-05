@@ -41,7 +41,35 @@ gains **Grammar** drills (put the sentence pieces in order) built from the
 patterns and dialogues you have reached. Write now counts characters you can
 write from memory towards the level's handwriting goal (100 at Level 1).
 
-## One-time setup (Windows 10 or 11)
+W5 adds **Tests** and the installer. Each checkpoint week has a test: 20 word
+questions, 10 tone questions and 5 sentence questions, plus a speaking part you
+mark yourself. You pass with 80% and a pass on the speaking part, and every
+result is kept. Your data is backed up automatically once a day (the last 14
+copies are kept), and Settings has **Back up now** and a button that opens the
+backup folder.
+
+## Install (the easy way)
+
+1. On GitHub, open **Actions > Windows installer > Run workflow**. When it
+   finishes (about 15 minutes), download the **LiangJie-installer** artifact
+   from the run page and unzip it.
+2. Run `LiangJie_x.y.z_x64-setup.exe`. It installs for your Windows user only,
+   so no administrator rights are needed. Windows SmartScreen may warn that the
+   app is unrecognised because it is not code-signed: click **More info > Run
+   anyway**.
+3. Start LiangJie from the Start menu. The server starts and stops with the app.
+
+To build the installer on your own PC instead, do the one-time setup below and
+run `powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1`. The
+installer appears in `app\src-tauri\target\release\bundle\nsis\`.
+
+## Restore a backup
+
+Backups are in `%LOCALAPPDATA%\LiangJie\backups\`. Close LiangJie, copy the
+backup you want over `%LOCALAPPDATA%\LiangJie\liangjie.db`, and start the app
+again.
+
+## One-time setup for developers (Windows 10 or 11)
 
 Install these once, accepting the defaults:
 
