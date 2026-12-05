@@ -1,0 +1,48 @@
+/**
+ * Every failure the API client can produce. Screens and services only ever see
+ * these three kinds, so they can show a precise message for each.
+ */
+export type ApiError = NetworkError | HttpStatusError | DecodingError;
+
+/** The server could not be reached, or the request timed out. */
+export class NetworkError extends Error {
+  readonly kind = "network" as const;
+  constructor(message: string, readonly cause?: unknown) {
+    super(message);
+    this.name = "NetworkError";
+  }
+}
+
+/** The server answered with a status outside 200–299. */
+export class HttpStatusError extends Error {
+  readonly kind = "http-status" as const;
+  constructor(
+    readonly status: number,
+    readonly detail: string,
+    readonly path: string,
+  ) {
+    super(`Server returned ${status} for ${path}: ${detail}`);
+    this.name = "HttpStatusError";
+  }
+}
+
+/** The server answered 2xx, but the body did not match the expected shape. */
+export class DecodingError extends Error {
+  readonly kind = "decoding" as const;
+  constructor(
+    readonly path: string,
+    /** One entry per field that failed, e.g. "time: Invalid ISO datetime". */
+    readonly issues: string[],
+  ) {
+    super(`Could not read the response from ${path}: ${issues.join("; ")}`);
+    this.name = "DecodingError";
+  }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return (
+    error instanceof NetworkError ||
+    error instanceof HttpStatusError ||
+    error instanceof DecodingError
+  );
+}

@@ -1,0 +1,92 @@
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+.shell { display: grid; grid-template-columns: 208px 1fr; height: 100%; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--paper-sunken);
+  border-right: 1px solid var(--ink-faint);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-3);
+  gap: var(--space-1);
+}
+.brand { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-5); }
+.brand-seal {
+  width: 32px; height: 32px; border-radius: var(--radius-small);
+  background: var(--cinnabar); color: #fff8ef;
+  display: grid; place-items: center;
+  font-family: var(--font-brush); font-size: 18px; line-height: 1;
+}
+.brand-name { font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  width: 100%; padding: var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius-small); background: transparent;
+  text-align: left; cursor: pointer; color: var(--ink-soft);
+}
+.nav-item:hover { background: var(--cinnabar-wash); color: var(--ink); }
+.nav-item[aria-current="page"] { background: var(--paper-raised); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.nav-hanzi { font-family: var(--font-brush); font-size: 18px; width: 22px; text-align: center; color: var(--cinnabar); }
+.nav-spacer { flex: 1; }
+
+/* Main area */
+.main { overflow-y: auto; padding: var(--space-6) var(--space-6) var(--space-6); }
+.main-inner { max-width: 960px; margin: 0 auto; }
+
+.status {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-4); margin-bottom: var(--space-5);
+  border-radius: var(--radius); border: 1px solid var(--ink-faint);
+  background: var(--paper-raised); font-size: 13px; color: var(--ink-soft);
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--miss); flex: none; }
+.status[data-state="online"] .status-dot { background: var(--jade); }
+.status[data-state="offline"] { border-color: var(--miss); }
+.status button {
+  margin-left: auto; border: 1px solid var(--ink-faint); background: transparent;
+  border-radius: var(--radius-small); padding: 2px var(--space-3); cursor: pointer;
+}
+
+.eyebrow { font-size: 13px; color: var(--ink-soft); margin: 0 0 var(--space-2); letter-spacing: 0.02em; }
+.hero { display: flex; align-items: baseline; gap: var(--space-4); margin-bottom: var(--space-5); }
+.hero-hanzi { font-family: var(--font-brush); font-size: 64px; line-height: 1.1; margin: 0; }
+.hero-gloss { color: var(--ink-soft); }
+
+.blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
+.block {
+  background: var(--paper-raised); border: 1px solid var(--ink-faint); border-radius: var(--radius);
+  padding: var(--space-4) var(--space-3); text-align: center; box-shadow: var(--shadow);
+}
+.block[data-current="true"] { border-color: var(--cinnabar); box-shadow: 0 0 0 1px var(--cinnabar), var(--shadow); }
+.block-name { font-weight: 600; }
+.block-min { font-size: 13px; color: var(--ink-soft); }
+
+.brush-bar { height: 10px; border-radius: 5px; background: var(--ink-faint); overflow: hidden; margin-bottom: var(--space-5); }
+.brush-bar-fill { height: 100%; background: var(--cinnabar); border-radius: 5px 8px 3px 6px; }
+
+.start-row { display: flex; align-items: center; gap: var(--space-4); }
+.start {
+  background: var(--cinnabar); color: #fff8ef; border: 0; border-radius: var(--radius);
+  padding: var(--space-3) var(--space-6); font-weight: 600; font-size: 16px; cursor: pointer;
+}
+.start:disabled { opacity: 0.5; cursor: not-allowed; }
+.start-note { color: var(--ink-soft); font-size: 14px; }
+
+.placeholder { color: var(--ink-soft); }
+.placeholder h1 { font-family: var(--font-display); color: var(--ink); font-weight: 600; }
