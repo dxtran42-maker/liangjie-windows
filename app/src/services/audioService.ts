@@ -23,11 +23,17 @@ export interface SpeakDeps {
 const browserDeps: SpeakDeps = {
   fetchAudio: (text, speed) =>
     apiRequestBinary(`/tts?text=${encodeURIComponent(text)}&speed=${speed}`, { expectType: "audio/mpeg", timeoutMs: 20_000 }),
-  playUrl: (url) => {
-    current?.pause();
-    current = new Audio(url);
-    return current.play();
-  },
+  /** Resolves when the clip has finished playing. */
+  playUrl: (url) =>
+    new Promise<void>((resolve, reject) => {
+      current?.pause();
+      const audio = new Audio(url);
+      current = audio;
+      audio.onended = () => resolve();
+      audio.onpause = () => resolve();
+      audio.onerror = () => reject(new Error("audio could not play"));
+      audio.play().catch(reject);
+    }),
   makeUrl: (blob) => URL.createObjectURL(blob),
   speakLocally: (text, speed) =>
     new Promise((resolve) => {
@@ -51,6 +57,13 @@ export function setAudioDeps(next: Partial<SpeakDeps>): void {
   deps = { ...browserDeps, ...next };
 }
 
+/** Stops whatever is playing. */
+export function stopSpeaking(): void {
+  current?.pause();
+  globalThis.speechSynthesis?.cancel();
+}
+
+/** Speaks and resolves once the speech has finished. */
 export async function speak(text: string, speed: Speed = "normal"): Promise<VoiceSource> {
   const key = `${speed}|${text}`;
   try {

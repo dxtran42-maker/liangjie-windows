@@ -171,3 +171,35 @@ class ReviewLog(Base):
     interval_after: Mapped[int]
     duration_ms: Mapped[int] = mapped_column(default=0)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+
+class StudySession(Base):
+    """One day's study: the routine blocks for the learner's level and how far they got."""
+
+    __tablename__ = "study_sessions"
+    __table_args__ = (UniqueConstraint("user_id", "day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[str] = mapped_column(String(10), index=True)  # local date, YYYY-MM-DD
+    level: Mapped[int]
+    week: Mapped[int]
+    # [{kind, title, detail, minutes, seconds_spent, done}]
+    blocks: Mapped[list[Any]] = mapped_column(default=list)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class WeeklyReview(Base):
+    """The weekly checklist and a short note, one per course week."""
+
+    __tablename__ = "weekly_reviews"
+    __table_args__ = (UniqueConstraint("user_id", "level", "week"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[int]
+    week: Mapped[int]
+    checked: Mapped[list[Any]] = mapped_column(default=list)  # indexes of ticked checklist items
+    note: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

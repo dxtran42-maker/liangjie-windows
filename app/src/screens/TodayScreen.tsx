@@ -1,6 +1,6 @@
 /**
  * Today: where the learner is in the course and what today's study holds.
- * W1 shows the live week, routine and new words; W3 adds the timed session.
+ * Shows the live week, routine, deck and new words; Start opens the timed session.
  */
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
@@ -64,11 +64,11 @@ export function TodayScreen({ serverOnline, onNavigate }: { serverOnline: boolea
         <div className="brush-bar-fill" style={{ width: "0%" }} />
       </div>
       <div className="start-row">
-        <button type="button" className="start" disabled>
+        <button type="button" className="start" disabled={!serverOnline} onClick={() => onNavigate("session")}>
           Start {minutes ? `${minutes}-minute ` : ""}session
         </button>
         <span className="start-note">
-          {serverOnline ? "The timed daily session arrives in W3." : "Start the server to begin."}
+          {serverOnline ? "Five blocks with a timer each. Your place is saved if you stop." : "Start the server to begin."}
         </span>
       </div>
 

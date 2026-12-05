@@ -28,7 +28,7 @@ export function LearnScreen({ onReview }: { onReview: () => void }) {
   );
 }
 
-function NewWords({ onReview }: { onReview: () => void }) {
+export function NewWords({ onReview }: { onReview: () => void }) {
   const user = useUser();
   const [round, setRound] = useState(0);
   const words = useApi(() => getNewWords(4), [round]);

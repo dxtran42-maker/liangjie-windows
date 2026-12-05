@@ -17,7 +17,7 @@ export function SpeakButton({ text, label = "Hear it", speed = "normal", onSpeak
     const result = await speak(text, speed);
     setSource(result);
     setBusy(false);
-    window.setTimeout(() => onSpeaking?.(false), 900);
+    onSpeaking?.(false);
   }
 
   return (
