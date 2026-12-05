@@ -1,5 +1,5 @@
 const ARRIVES: Record<string, string> = {
-  Pronounce: "W4", Tests: "W5",
+  Tests: "W5",
 };
 
 export function PlaceholderScreen({ title }: { title: string }) {

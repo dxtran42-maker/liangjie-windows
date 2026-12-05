@@ -203,3 +203,23 @@ class WeeklyReview(Base):
     checked: Mapped[list[Any]] = mapped_column(default=list)  # indexes of ticked checklist items
     note: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class PracticeAttempt(Base):
+    """One practice result: a written character, a grammar drill or a tone answer."""
+
+    __tablename__ = "practice_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # writing | grammar | tone | speech
+    kind: Mapped[str] = mapped_column(String(12), index=True)
+    # writing: the character; grammar: "level:pattern"; tone: the syllable's character; speech: the text
+    item: Mapped[str] = mapped_column(String(200), index=True)
+    # writing: watch|trace|memory; grammar: order|choose; tone: listen; speech: record
+    mode: Mapped[str] = mapped_column(String(12), default="")
+    correct: Mapped[bool] = mapped_column(default=False)
+    # writing: mistakes; tone: answered tone; speech: score 0-100
+    value: Mapped[int] = mapped_column(default=0)
+    expected: Mapped[int] = mapped_column(default=0)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
