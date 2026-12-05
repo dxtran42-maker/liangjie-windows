@@ -16,6 +16,7 @@ dependencies = [
     "platformdirs>=4,<5",
     "pyjwt>=2.10,<3",
     "bcrypt>=4.2,<6",
+    "edge-tts>=7,<8",
 ]
 
 [project.optional-dependencies]
@@ -25,7 +26,7 @@ dev = ["pytest>=9.2,<10", "httpx2>=2.18,<3"]
 include = ["liangjie_server*"]
 
 [tool.setuptools.package-data]
-liangjie_server = ["alembic.ini", "migrations/script.py.mako", "migrations/versions/*.py", "content/*.json", "content/*.md"]
+liangjie_server = ["alembic.ini", "migrations/script.py.mako", "migrations/versions/*.py", "content/*.json", "content/*.md", "content/*.gz", "content/*.TXT"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

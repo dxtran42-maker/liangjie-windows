@@ -43,8 +43,54 @@ export async function apiRequest<S extends z.ZodType>(
   path: string,
   options: RequestOptions<S>,
 ): Promise<z.output<S>> {
-  const { method = "GET", body, schema, timeoutMs = REQUEST_TIMEOUT_MS } = options;
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const { schema } = options;
+  const response = await send(path, options, "application/json");
+
+  let json: unknown = null;
+  if (response.status !== 204) {
+    try {
+      json = await response.json();
+    } catch {
+      throw new DecodingError(path, ["body: not valid JSON"]);
+    }
+  }
+
+  const result = schema.safeParse(json);
+  if (!result.success) {
+    throw new DecodingError(
+      path,
+      result.error.issues.map((issue) => {
+        const field = issue.path.length > 0 ? issue.path.join(".") : "body";
+        return `${field}: ${issue.message}`;
+      }),
+    );
+  }
+  return result.data;
+}
+
+/**
+ * Binary downloads such as audio. Same network and status checks as
+ * apiRequest; the body must have the expected content type.
+ */
+export async function apiRequestBinary(
+  path: string,
+  options: { expectType: string; timeoutMs?: number },
+): Promise<Blob> {
+  const response = await send(path, { timeoutMs: options.timeoutMs }, options.expectType);
+  const type = response.headers.get("Content-Type") ?? "";
+  if (!type.startsWith(options.expectType)) {
+    throw new DecodingError(path, [`content-type: expected ${options.expectType}, got ${type || "none"}`]);
+  }
+  return response.blob();
+}
+
+async function send(
+  path: string,
+  options: { method?: HttpMethod; body?: unknown; timeoutMs?: number },
+  accept: string,
+): Promise<Response> {
+  const { method = "GET", body, timeoutMs = REQUEST_TIMEOUT_MS } = options;
+  const headers: Record<string, string> = { Accept: accept };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const token = tokenProvider();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -75,27 +121,7 @@ export async function apiRequest<S extends z.ZodType>(
   if (response.status < 200 || response.status > 299) {
     throw new HttpStatusError(response.status, await readErrorDetail(response), path);
   }
-
-  let json: unknown = null;
-  if (response.status !== 204) {
-    try {
-      json = await response.json();
-    } catch {
-      throw new DecodingError(path, ["body: not valid JSON"]);
-    }
-  }
-
-  const result = schema.safeParse(json);
-  if (!result.success) {
-    throw new DecodingError(
-      path,
-      result.error.issues.map((issue) => {
-        const field = issue.path.length > 0 ? issue.path.join(".") : "body";
-        return `${field}: ${issue.message}`;
-      }),
-    );
-  }
-  return result.data;
+  return response;
 }
 
 /** FastAPI puts error text in `detail`; fall back to the raw body. */

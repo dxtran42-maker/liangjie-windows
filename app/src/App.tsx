@@ -3,7 +3,11 @@ import { NAV, Sidebar, type ScreenId } from "./components/Sidebar";
 import { ServerStatusBanner } from "./components/ServerStatusBanner";
 import { useServerStatus } from "./hooks/useServerStatus";
 import { SessionProvider, useSession } from "./hooks/useSession";
+import { LearnScreen } from "./screens/LearnScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { ReadScreen } from "./screens/ReadScreen";
+import { ReviewScreen } from "./screens/ReviewScreen";
+import { WriteScreen } from "./screens/WriteScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { SignInScreen } from "./screens/SignInScreen";
 import { TodayScreen } from "./screens/TodayScreen";
@@ -51,7 +55,15 @@ function Shell() {
         <div className="main-inner">
           <ServerStatusBanner status={status} onRetry={() => void retry()} />
           {screen === "today" ? (
-            <TodayScreen serverOnline={status.state === "online"} />
+            <TodayScreen serverOnline={status.state === "online"} onNavigate={setScreen} />
+          ) : screen === "review" ? (
+            <ReviewScreen onLearn={() => setScreen("learn")} />
+          ) : screen === "learn" ? (
+            <LearnScreen onReview={() => setScreen("review")} />
+          ) : screen === "read" ? (
+            <ReadScreen />
+          ) : screen === "write" ? (
+            <WriteScreen />
           ) : screen === "settings" ? (
             <SettingsScreen />
           ) : (

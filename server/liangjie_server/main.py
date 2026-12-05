@@ -8,7 +8,7 @@ from . import __version__
 from .config import Settings, get_settings
 from .content_import import import_content
 from .db import make_engine, run_migrations
-from .routers import auth, curriculum, health, users
+from .routers import auth, cards, curriculum, health, reference, tts, users
 from .security import load_or_create_secret
 
 
@@ -36,6 +36,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    for router in (health.router, auth.router, users.router, curriculum.router):
+    for router in (health.router, auth.router, users.router, curriculum.router, cards.router, reference.router, tts.router):
         app.include_router(router, prefix="/v1")
     return app

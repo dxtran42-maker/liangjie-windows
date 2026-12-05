@@ -16,6 +16,7 @@
   --indigo: #2e4a62;         /* 靛蓝 info and links */
   --gold: #b8962e;           /* 金 rewards */
   --miss: #8a847c;           /* mistakes: soft ink grey, never red */
+  --avatar-bg: #fbeee0;
 
   /* Tone colours (same everywhere; tone marks always shown too) */
   --tone-1: #c23b22;
@@ -59,6 +60,7 @@
     --indigo: #8fb0cf;
     --gold: #d4b453;
     --miss: #8d877e;
+    --avatar-bg: #2b2723;
     --tone-1: #e0573c;
     --tone-2: #5fb37a;
     --tone-3: #6aa4e0;
@@ -82,6 +84,7 @@
   --indigo: #8fb0cf;
   --gold: #d4b453;
   --miss: #8d877e;
+  --avatar-bg: #2b2723;
   --tone-1: #e0573c;
   --tone-2: #5fb37a;
   --tone-3: #6aa4e0;

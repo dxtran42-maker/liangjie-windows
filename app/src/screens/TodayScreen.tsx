@@ -6,19 +6,22 @@ import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
 import { currentWeek, getLevel, getWeek } from "../services/curriculumService";
 import { ToneText } from "../components/ToneText";
+import type { ScreenId } from "../components/Sidebar";
+import { getDeckSummary } from "../services/cardsService";
 
 function greeting(now = new Date()): string {
   const hour = now.getHours();
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
-export function TodayScreen({ serverOnline }: { serverOnline: boolean }) {
+export function TodayScreen({ serverOnline, onNavigate }: { serverOnline: boolean; onNavigate: (screen: ScreenId) => void }) {
   const user = useUser();
   const level = user.settings.current_level;
   const detail = useApi(() => getLevel(level), [level]);
   const totalWeeks = detail.state === "ready" ? Math.max(detail.data.weeks.length, 1) : 24;
   const week = currentWeek(user.settings.start_date, totalWeeks);
   const weekDetail = useApi(() => getWeek(level, week), [level, week]);
+  const deck = useApi(() => getDeckSummary(), [level, week]);
 
   if (detail.state === "error") return <p className="form-error" role="alert">{detail.message}</p>;
 
@@ -68,6 +71,27 @@ export function TodayScreen({ serverOnline }: { serverOnline: boolean }) {
           {serverOnline ? "The timed daily session arrives in W3." : "Start the server to begin."}
         </span>
       </div>
+
+      {deck.state === "ready" && (
+        <div className="deck-row">
+          <button type="button" className="deck-tile" onClick={() => onNavigate("review")}>
+            <strong>{deck.data.due_now}</strong>
+            <span>cards due now</span>
+          </button>
+          <button type="button" className="deck-tile" onClick={() => onNavigate("learn")}>
+            <strong>{deck.data.new_available}</strong>
+            <span>new words waiting</span>
+          </button>
+          <div className="deck-tile deck-tile-static">
+            <strong>{deck.data.reviewed_today}</strong>
+            <span>reviewed today</span>
+          </div>
+          <div className="deck-tile deck-tile-static">
+            <strong>{deck.data.total_cards}</strong>
+            <span>words in your deck</span>
+          </div>
+        </div>
+      )}
 
       {weekDetail.state === "ready" && (
         <div className="panel week-panel">

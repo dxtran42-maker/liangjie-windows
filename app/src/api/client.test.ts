@@ -69,3 +69,18 @@ describe("apiRequest", () => {
     expect(headers.Authorization).toBe("Bearer abc");
   });
 });
+
+describe("apiRequestBinary", () => {
+  it("returns the body for the expected type and rejects others", async () => {
+    const { apiRequestBinary } = await import("./client");
+    setFetchImplementation(async () => new Response(new Uint8Array([73, 68, 51]), { status: 200, headers: { "Content-Type": "audio/mpeg" } }));
+    const blob = await apiRequestBinary("/tts", { expectType: "audio/mpeg" });
+    expect(blob.size).toBe(3);
+
+    setFetchImplementation(async () => Response.json({ oops: true }));
+    await expect(apiRequestBinary("/tts", { expectType: "audio/mpeg" })).rejects.toBeInstanceOf(DecodingError);
+
+    setFetchImplementation(async () => Response.json({ detail: "The online voice is not available right now." }, { status: 503 }));
+    await expect(apiRequestBinary("/tts", { expectType: "audio/mpeg" })).rejects.toBeInstanceOf(HttpStatusError);
+  });
+});
