@@ -26,8 +26,33 @@ OUT = ROOT / "server" / "liangjie_server" / "content" / "vocabulary.json"
 
 # HSK 3.0 band -> app level (cumulative targets in the study plan: 500, 1000, 2000, 3600-5400, 11000).
 APP_LEVEL = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 4, "6": 4, "7-9": 5}
-# Teaching weeks per course, and new words per teaching week, for each app level.
-TEACHING_WEEKS = {1: 21, 2: 20, 3: 20, 4: 40, 5: 60}
+# The course weeks that teach new words, for each app level. Each 24-week course has 20 teaching
+# weeks then 4 review weeks (Level 1 teaches in weeks 1-21). Level 4 is two courses, Level 5 three.
+TEACHING_WEEKS = {
+    1: list(range(1, 22)),
+    2: list(range(1, 21)),
+    3: list(range(1, 21)),
+    4: [*range(1, 21), *range(25, 45)],
+    5: [*range(1, 21), *range(25, 45), *range(49, 69)],
+}
+
+# Levels 2-5: the plan's grammar words and idioms, placed in the week the calendar teaches them.
+# A word already taught at an earlier level stays there. (simplified, level, week, pinyin, meaning);
+# pinyin and meaning are only used when the HSK list does not have the word.
+PLAN_WORDS = [
+    ("比", 2, 3, "", ""), ("过", 2, 5, "", ""), ("正在", 2, 6, "", ""), ("因为", 2, 9, "", ""), ("所以", 2, 9, "", ""),
+    ("虽然", 2, 11, "", ""), ("但是", 2, 11, "", ""), ("如果", 2, 12, "", ""), ("把", 2, 14, "", ""), ("打算", 2, 16, "", ""),
+    ("越来越", 3, 2, "", ""), ("被", 3, 3, "", ""), ("除了", 3, 4, "", ""), ("以外", 3, 4, "", ""), ("连", 3, 5, "", ""),
+    ("不但", 3, 8, "", ""), ("而且", 3, 8, "", ""), ("即使", 3, 9, "", ""),
+    ("不管", 4, 3, "", ""), ("只有", 4, 4, "", ""), ("尽管", 4, 7, "", ""), ("无论", 4, 8, "", ""),
+    ("与其", 4, 27, "", ""), ("不如", 4, 27, "", ""), ("之所以", 4, 28, "", ""), ("何况", 4, 31, "", ""), ("以便", 4, 32, "", ""),
+    ("一举两得", 4, 43, "yì jǔ liǎng dé", "kill two birds with one stone"),
+    ("半途而废", 4, 43, "bàn tú ér fèi", "give up halfway"),
+    ("事半功倍", 4, 43, "shì bàn gōng bèi", "get twice the result for half the effort"),
+    ("自相矛盾", 4, 43, "zì xiāng máodùn", "contradict oneself"),
+    ("亡羊补牢", 4, 43, "wáng yáng bǔ láo", "mend the pen after the sheep are lost"),
+    ("一方面", 5, 4, "", ""), ("不亦乐乎", 5, 8, "", ""),
+]
 
 # Study plan, "Level 1: starter word list", with the week each group is taught.
 # (simplified, pinyin, meaning, week)
@@ -95,7 +120,9 @@ GLOSS_SKIP = re.compile(r"^(surname|variant of|old variant|see |used in|\(old\)|
 
 
 def gloss(entries: list[dict], numbered: str | None) -> str:
-    chosen = [e for e in entries if numbered and e["pinyin"].lower() == numbered.lower()] or entries
+    # Exact reading first: "bi3" is the word, "Bi3" (Belgium) a proper noun with the same sound.
+    chosen = ([e for e in entries if numbered and e["pinyin"] == numbered]
+              or [e for e in entries if numbered and e["pinyin"].lower() == numbered.lower()] or entries)
     senses: list[str] = []
     for entry in chosen:
         for sense in entry["english"]:
@@ -175,23 +202,39 @@ def main() -> None:
             words[simplified] = entry
         entry.update(pinyin=pinyin, meaning=meaning, app_level=1, intro_week=week)
 
+    for simplified, level, week, pinyin, meaning in PLAN_WORDS:
+        entry = words.get(simplified)
+        if entry is None:
+            entries = cedict.get(simplified, [])
+            entry = {
+                "simplified": simplified,
+                "traditional": entries[0]["traditional"] if entries else simplified,
+                "pinyin": pinyin,
+                "tones": tones_of(entries[0]["pinyin"]) if entries else marked_to_tones(pinyin, len(simplified)),
+                "meaning": meaning or gloss(entries, entries[0]["pinyin"] if entries else None),
+                "pos": "",
+                "hsk_level": "",
+                "source": "study-plan",
+            }
+            words[simplified] = entry
+        elif entry["app_level"] < level:
+            continue
+        entry.update(app_level=level, intro_week=week)
+
     for level, weeks in TEACHING_WEEKS.items():
         pool = [w for w in words.values() if w["app_level"] == level]
         placed = [w for w in pool if w["intro_week"] is not None]
         rest = sorted((w for w in pool if w["intro_week"] is None), key=lambda w: (w["hsk_level"], len(w["simplified"])))
-        if level == 1:
-            per_week = 24
-        else:
-            per_week = -(-len(pool) // weeks)
-        counts = {week: 0 for week in range(1, weeks + 1)}
+        per_week = 24 if level == 1 else -(-len(pool) // len(weeks))
+        counts = {week: 0 for week in weeks}
         for w in placed:
             counts[w["intro_week"]] += 1
-        week = 1
+        index = 0
         for w in rest:
-            while week < weeks and counts[week] >= per_week:
-                week += 1
-            w["intro_week"] = week
-            counts[week] += 1
+            while index < len(weeks) - 1 and counts[weeks[index]] >= per_week:
+                index += 1
+            w["intro_week"] = weeks[index]
+            counts[weeks[index]] += 1
 
     ordered = sorted(words.values(), key=lambda w: (w["app_level"], w["intro_week"], w["source"] != "study-plan"))
     OUT.parent.mkdir(parents=True, exist_ok=True)

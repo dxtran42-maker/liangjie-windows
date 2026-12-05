@@ -1,4 +1,4 @@
-"""Checkpoint self-tests from the study plan (weeks 4, 12 and 24 at Level 1).
+"""Checkpoint self-tests from the study plan (for example weeks 4, 12 and 24 at Level 1).
 
 Each paper has three automatic parts built from the words and patterns taught
 up to the checkpoint (word meanings, tone listening, sentence order) and the
@@ -15,8 +15,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from ..deps import SessionDep, UserDep
-from ..models import Checkpoint, CourseWeek, TestResult, User, Vocabulary
-from ..progress import current_level, current_week
+from ..models import Checkpoint, TestResult, User, Vocabulary
+from ..progress import current_level, current_week, weeks_in_level
 from .practice import grammar_drills
 
 router = APIRouter(prefix="/tests", tags=["tests"])
@@ -132,10 +132,11 @@ def _paper(session, user: User, cp: Checkpoint, seed: int) -> tuple[Paper, dict]
 @router.get("", response_model=list[CheckpointStatus])
 def checkpoints(user: UserDep, session: SessionDep) -> list[CheckpointStatus]:
     level = current_level(user)
-    weeks = session.scalar(select(CourseWeek.week).where(CourseWeek.level == level).order_by(CourseWeek.week.desc())) or 24
+    weeks = weeks_in_level(session, level)
     week = current_week(user, weeks)
     out = []
-    for cp in session.scalars(select(Checkpoint).order_by(Checkpoint.level, Checkpoint.week)):
+    # Checkpoints of the current level and the levels before it (later levels would only be noise).
+    for cp in session.scalars(select(Checkpoint).where(Checkpoint.level <= level).order_by(Checkpoint.level, Checkpoint.week)):
         results = list(session.scalars(select(TestResult).where(TestResult.user_id == user.id, TestResult.level == cp.level,
                                                                 TestResult.week == cp.week).order_by(TestResult.at)))
         out.append(CheckpointStatus(

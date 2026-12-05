@@ -11,8 +11,8 @@ from sqlalchemy import select
 
 from .. import reference
 from ..deps import SessionDep, UserDep
-from ..models import CourseWeek, Dialogue, GrammarPoint, PracticeAttempt, Vocabulary
-from ..progress import current_level, current_week
+from ..models import Dialogue, GrammarPoint, PracticeAttempt, Vocabulary
+from ..progress import current_level, current_week, weeks_in_level
 
 router = APIRouter(prefix="/practice", tags=["practice"])
 
@@ -124,7 +124,7 @@ def grammar_drills(user: UserDep, session: SessionDep, level: int | None = Query
                    all_weeks: bool = False) -> list[Drill]:
     """Sentence-ordering drills from the level's patterns and the dialogues opened so far."""
     level = level or current_level(user)
-    weeks = session.scalar(select(CourseWeek.week).where(CourseWeek.level == level).order_by(CourseWeek.week.desc())) or 24
+    weeks = weeks_in_level(session, level)
     week = weeks if all_weeks or level < current_level(user) else current_week(user, weeks)
     drills: list[Drill] = []
     for g in session.scalars(select(GrammarPoint).where(GrammarPoint.level == level, GrammarPoint.week <= week).order_by(GrammarPoint.number)):

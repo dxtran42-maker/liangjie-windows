@@ -8,7 +8,7 @@ handwriting, reading and self-tests. Personal use only.
 - **server/**: the local API server (Python FastAPI + SQLite)
 - **scripts/**: one-click setup, run and test scripts for Windows
 
-Status: **W1 Accounts and content**. On first start you create a profile
+Status: **complete (W1 to W6)**. W1 covered accounts and content. On first start you create a profile
 (username and password); after that the app signs you in, and "Keep me signed
 in" skips the password for 30 days at a time. Settings holds your name, level,
 course start date, minutes a day, pace, look and tutor size. The server holds
@@ -47,6 +47,15 @@ mark yourself. You pass with 80% and a pass on the speaking part, and every
 result is kept. Your data is backed up automatically once a day (the last 14
 copies are kept), and Settings has **Back up now** and a button that opens the
 backup folder.
+
+W6 completes the course: all five levels now have their week-by-week calendar,
+daily routine, grammar points, checkpoints and weekly checklist from the study
+plan (24 weeks at Levels 1 to 3, 48 at Level 4, 72 at Level 5). New words are
+spread over each course's teaching weeks, the plan's grammar words and idioms
+arrive in the week they are taught, and the reading room has texts up to the
+plan's Level 5 samples. The plan has no week calendar for Level 5 courses 7 and
+8, so those weeks follow the plan's focus for each course and are the app's own
+design. Change level in Settings when you pass a level's final self-test.
 
 ## Install (the easy way)
 

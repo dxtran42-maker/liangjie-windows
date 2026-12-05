@@ -5,7 +5,7 @@ import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
-import { currentWeek, getWeek } from "../services/curriculumService";
+import { currentWeek, getLevel, getWeek } from "../services/curriculumService";
 import { getWritingSummary, recordAttempt } from "../services/practiceService";
 
 const MODES: { id: WriteMode; label: string }[] = [
@@ -17,8 +17,15 @@ const MODES: { id: WriteMode; label: string }[] = [
 export function WriteScreen() {
   const user = useUser();
   const level = user.settings.current_level;
-  const week = currentWeek(user.settings.start_date, 24);
-  const weekData = useApi(() => getWeek(level, week), [level, week]);
+  const detail = useApi(() => getLevel(level), [level]);
+  const weeksInLevel = detail.state === "ready" ? Math.max(detail.data.weeks.length, 1) : 24;
+  const week = currentWeek(user.settings.start_date, weeksInLevel);
+  // Review weeks teach no new words, so practise the characters of the last teaching week.
+  const weekData = useApi(async () => {
+    let data = await getWeek(level, week);
+    for (let w = week - 1; data.words.length === 0 && w >= Math.max(1, week - 4); w--) data = await getWeek(level, w);
+    return data;
+  }, [level, week]);
   const [mode, setMode] = useState<WriteMode>("watch");
   const [picked, setPicked] = useState<string | null>(null);
   const [stroke, setStroke] = useState<StrokeEvent | null>(null);

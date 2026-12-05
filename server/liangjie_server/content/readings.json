@@ -1,26 +1,173 @@
 [
- {"id": "l1-03-hello", "level": 1, "week": 3, "title": "你好", "english_title": "Hello",
+ {
+  "id": "l1-03-hello",
+  "level": 1,
+  "week": 3,
+  "title": "你好",
+  "english_title": "Hello",
   "text": "你好！我叫王明。我是学生。我的老师叫李文。她是中国人。她很好。我有一个朋友，他叫大山。大山也是学生。认识你很高兴！再见！",
-  "english": "Hello! My name is Wang Ming. I am a student. My teacher is called Li Wen. She is Chinese. She is very nice. I have a friend called Dashan. Dashan is also a student. Pleased to meet you! Goodbye!"},
- {"id": "l1-05-family", "level": 1, "week": 5, "title": "我的家", "english_title": "My family",
+  "english": "Hello! My name is Wang Ming. I am a student. My teacher is called Li Wen. She is Chinese. She is very nice. I have a friend called Dashan. Dashan is also a student. Pleased to meet you! Goodbye!"
+ },
+ {
+  "id": "l1-05-family",
+  "level": 1,
+  "week": 5,
+  "title": "我的家",
+  "english_title": "My family",
   "text": "我家有五个人：爸爸、妈妈、哥哥、妹妹和我。爸爸是医生，妈妈是老师。哥哥二十岁，他是大学生。妹妹八岁，她很喜欢看书。我没有弟弟。我爱我的家。",
-  "english": "There are five people in my family: dad, mum, my older brother, my younger sister and me. Dad is a doctor and mum is a teacher. My brother is twenty; he is a university student. My sister is eight; she loves reading. I don't have a younger brother. I love my family."},
- {"id": "l1-06-time", "level": 1, "week": 6, "title": "今天星期几？", "english_title": "What day is it today?",
+  "english": "There are five people in my family: dad, mum, my older brother, my younger sister and me. Dad is a doctor and mum is a teacher. My brother is twenty; he is a university student. My sister is eight; she loves reading. I don't have a younger brother. I love my family."
+ },
+ {
+  "id": "l1-06-time",
+  "level": 1,
+  "week": 6,
+  "title": "今天星期几？",
+  "english_title": "What day is it today?",
   "text": "今天是十二月七日，星期一。我早上七点起床，八点去学校。中午十二点吃午饭。下午五点我回家。晚上我学习汉语，十点睡觉。明天是星期二，我也去学校。",
-  "english": "Today is the seventh of December, Monday. I get up at seven in the morning and go to school at eight. I have lunch at twelve noon. At five in the afternoon I go home. In the evening I study Chinese and go to bed at ten. Tomorrow is Tuesday; I go to school too."},
- {"id": "l1-07-food", "level": 1, "week": 7, "title": "我想吃面条", "english_title": "I'd like noodles",
+  "english": "Today is the seventh of December, Monday. I get up at seven in the morning and go to school at eight. I have lunch at twelve noon. At five in the afternoon I go home. In the evening I study Chinese and go to bed at ten. Tomorrow is Tuesday; I go to school too."
+ },
+ {
+  "id": "l1-07-food",
+  "level": 1,
+  "week": 7,
+  "title": "我想吃面条",
+  "english_title": "I'd like noodles",
   "text": "我很饿。我想吃面条，不想吃米饭。妈妈喜欢喝茶，爸爸喜欢喝牛奶。我不喝茶，我喝水。妹妹想吃肉，她不喜欢吃菜。我们一起吃饭，很好吃！",
-  "english": "I'm hungry. I'd like noodles, not rice. Mum likes tea and dad likes milk. I don't drink tea; I drink water. My sister wants meat; she doesn't like vegetables. We eat together, and it's delicious!"},
- {"id": "l1-09-shop", "level": 1, "week": 9, "title": "多少钱？", "english_title": "How much?",
+  "english": "I'm hungry. I'd like noodles, not rice. Mum likes tea and dad likes milk. I don't drink tea; I drink water. My sister wants meat; she doesn't like vegetables. We eat together, and it's delicious!"
+ },
+ {
+  "id": "l1-09-shop",
+  "level": 1,
+  "week": 9,
+  "title": "多少钱？",
+  "english_title": "How much?",
   "text": "今天我去商店买东西。我想买一个杯子和一些水果。杯子二十块，不贵。水果三十五块，有点儿贵。我问：“便宜一点儿，可以吗？”老板说：“三十块吧。”我很高兴，买了水果。",
-  "english": "Today I went to the shop to buy things. I wanted a cup and some fruit. The cup was twenty yuan, not expensive. The fruit was thirty-five yuan, a bit expensive. I asked: \"Could it be a little cheaper?\" The owner said: \"Thirty yuan, then.\" I was pleased and bought the fruit."},
- {"id": "l1-11-way", "level": 1, "week": 11, "title": "医院在哪里？", "english_title": "Where is the hospital?",
+  "english": "Today I went to the shop to buy things. I wanted a cup and some fruit. The cup was twenty yuan, not expensive. The fruit was thirty-five yuan, a bit expensive. I asked: \"Could it be a little cheaper?\" The owner said: \"Thirty yuan, then.\" I was pleased and bought the fruit."
+ },
+ {
+  "id": "l1-11-way",
+  "level": 1,
+  "week": 11,
+  "title": "医院在哪里？",
+  "english_title": "Where is the hospital?",
   "text": "我的朋友病了，我们要去医院。医院在哪里？我问一个老人。他说：“医院不远。你们往前走，在第二个路口往左拐，医院在右边。”我们走了十分钟就到了。",
-  "english": "My friend was ill, so we needed to go to the hospital. Where was it? I asked an old man. He said: \"The hospital isn't far. Walk straight on, turn left at the second junction, and the hospital is on the right.\" We walked ten minutes and were there."},
- {"id": "l1-13-yesterday", "level": 1, "week": 13, "title": "昨天", "english_title": "Yesterday",
+  "english": "My friend was ill, so we needed to go to the hospital. Where was it? I asked an old man. He said: \"The hospital isn't far. Walk straight on, turn left at the second junction, and the hospital is on the right.\" We walked ten minutes and were there."
+ },
+ {
+  "id": "l1-13-yesterday",
+  "level": 1,
+  "week": 13,
+  "title": "昨天",
+  "english_title": "Yesterday",
   "text": "昨天是星期六，我没有上课。我九点才起床，吃了两个包子。上午我和朋友去打球。下午我在家看了一个电影。晚上妈妈做了很多好吃的菜。昨天我很累，可是很快乐。",
-  "english": "Yesterday was Saturday and I had no class. I didn't get up until nine and ate two steamed buns. In the morning I played ball with a friend. In the afternoon I watched a film at home. In the evening mum cooked lots of tasty dishes. I was tired yesterday, but very happy."},
- {"id": "l1-15-hobby", "level": 1, "week": 15, "title": "我的爱好", "english_title": "My hobbies",
+  "english": "Yesterday was Saturday and I had no class. I didn't get up until nine and ate two steamed buns. In the morning I played ball with a friend. In the afternoon I watched a film at home. In the evening mum cooked lots of tasty dishes. I was tired yesterday, but very happy."
+ },
+ {
+  "id": "l1-15-hobby",
+  "level": 1,
+  "week": 15,
+  "title": "我的爱好",
+  "english_title": "My hobbies",
   "text": "我的爱好是唱歌和跑步。我常常早上跑步，跑半个小时。我也喜欢听歌，可是我不会写歌。我的同学喜欢看书，她一个星期读两本书。你的爱好是什么？",
-  "english": "My hobbies are singing and running. I often run in the morning, for half an hour. I also like listening to songs, but I can't write songs. My classmate likes reading; she reads two books a week. What are your hobbies?"}
+  "english": "My hobbies are singing and running. I often run in the morning, for half an hour. I also like listening to songs, but I can't write songs. My classmate likes reading; she reads two books a week. What are your hobbies?"
+ },
+ {
+  "id": "l2-03-cities",
+  "level": 2,
+  "week": 3,
+  "title": "两个城市",
+  "english_title": "Two cities",
+  "text": "我住在上海，我的朋友住在北京。北京的冬天比上海冷，常常下雪。上海的夏天比北京热，也常常下雨。北京的公园比上海的大，上海的饭馆比北京的多。我觉得两个城市都很好。你喜欢哪个城市？",
+  "english": "I live in Shanghai and my friend lives in Beijing. Beijing's winter is colder than Shanghai's, and it often snows. Shanghai's summer is hotter than Beijing's, and it often rains. Beijing's parks are bigger than Shanghai's, and Shanghai has more restaurants than Beijing. I think both cities are good. Which city do you like?"
+ },
+ {
+  "id": "l2-05-been",
+  "level": 2,
+  "week": 5,
+  "title": "我去过的地方",
+  "english_title": "Places I have been",
+  "text": "我去过很多地方。我去过北京，也去过西安。在北京，我看过长城，吃过北京烤鸭。在西安，我看过兵马俑。可是我还没去过上海。我的朋友说上海很漂亮，明年我想去看看。你去过中国吗？",
+  "english": "I have been to many places. I have been to Beijing and to Xi'an. In Beijing I saw the Great Wall and ate Peking duck. In Xi'an I saw the Terracotta Warriors. But I have not been to Shanghai yet. My friend says Shanghai is beautiful, so next year I want to go and see it. Have you been to China?"
+ },
+ {
+  "id": "l2-09-move",
+  "level": 2,
+  "week": 9,
+  "title": "搬家",
+  "english_title": "Moving house",
+  "text": "上个星期我搬家了。因为我的新工作离老房子太远，所以我在公司旁边找了一个房子。新房子不大，但是很干净。因为附近有一个公园，所以我每天早上都去跑步。我觉得搬家是一个好决定。",
+  "english": "Last week I moved house. Because my new job was too far from the old flat, I found a place next to the office. The new flat isn't big, but it is very clean. Because there is a park nearby, I go running every morning. I think moving was a good decision."
+ },
+ {
+  "id": "l2-20-birthday",
+  "level": 2,
+  "week": 20,
+  "title": "我的生日",
+  "english_title": "My birthday",
+  "text": "昨天是我的生日。早上我先去了学校，然后和同学一起吃了午饭。下午我回家的时候，妈妈正在做饭。晚上朋友们都来了，我们一起吃蛋糕、唱歌。虽然有点儿累，但是我非常高兴。",
+  "english": "Yesterday was my birthday. In the morning I first went to school, then had lunch with my classmates. When I got home in the afternoon, Mum was cooking. In the evening my friends all came, and we ate cake and sang together. Although I was a little tired, I was very happy."
+ },
+ {
+  "id": "l3-02-hometown",
+  "level": 3,
+  "week": 2,
+  "title": "我的老家",
+  "english_title": "My hometown",
+  "text": "我的老家是一个小城市。十年前，这里只有几条街，晚上很安静。现在城市越来越大，人越来越多，新的大楼也越来越高。交通比以前方便多了，可是空气没有以前好。有时候，我很想念以前安静的生活。",
+  "english": "My hometown is a small city. Ten years ago there were only a few streets here, and the evenings were quiet. Now the city is getting bigger and bigger, there are more and more people, and the new buildings are getting taller and taller. Transport is much more convenient than before, but the air is not as good. Sometimes I miss the quiet life of the past."
+ },
+ {
+  "id": "l3-04-new-city",
+  "level": 3,
+  "week": 4,
+  "title": "一座新城市",
+  "english_title": "A new city",
+  "text": "我刚搬到上海的时候，不太习惯这里的生活。虽然天气比我老家热，但是我很快就喜欢上了这座城市。越来越多的朋友来看我，我们除了去博物馆以外，还常常一起做饭。",
+  "english": "When I first moved to Shanghai, I wasn't used to life here. Although the weather is hotter than in my hometown, I soon came to like the city. More and more friends visit me, and besides going to museums, we often cook together."
+ },
+ {
+  "id": "l3-13-listening",
+  "level": 3,
+  "week": 13,
+  "title": "怎样学好外语",
+  "english_title": "How to learn a language well",
+  "text": "很多人觉得，学外语最重要的是记生词。其实，除了生词以外，听和说也非常重要。有老师认为，每天听十五分钟，比一个星期听两个小时效果更好。另外，说外语的时候不要怕说错。即使说错了，别人一般也能听懂。一个人越敢开口，进步就越快。",
+  "english": "Many people think the most important thing in learning a language is memorising words. In fact, besides vocabulary, listening and speaking matter a great deal too. Some teachers believe that listening for fifteen minutes every day works better than listening for two hours once a week. Also, don't be afraid of mistakes when you speak. Even if you get something wrong, people can usually understand. The more willing you are to speak, the faster you improve."
+ },
+ {
+  "id": "l4-02-cycling",
+  "level": 4,
+  "week": 2,
+  "title": "鼓励骑车出行",
+  "english_title": "Encouraging cycling",
+  "text": "近年来，越来越多的城市开始鼓励市民骑自行车出行。专家认为，这不仅能减少交通拥堵，而且有利于环境保护。不过，要让这个办法真正有效，还需要建设更安全的自行车道。",
+  "english": "In recent years, more and more cities have begun encouraging residents to travel by bicycle. Experts believe this can not only reduce traffic congestion but also benefit environmental protection. However, for this approach to work, safer cycle lanes also need to be built."
+ },
+ {
+  "id": "l4-07-marathon",
+  "level": 4,
+  "week": 7,
+  "title": "第一次跑马拉松",
+  "english_title": "My first marathon",
+  "text": "去年秋天，我第一次参加了马拉松比赛。比赛前三个月，我每天早上六点起床跑步。不管刮风还是下雨，我都坚持训练。比赛那天天气特别热，跑到三十公里的时候，我的腿疼得厉害，几乎想放弃。尽管很累，我还是坚持跑到了终点。这次经历让我明白，只有坚持，才能实现目标。",
+  "english": "Last autumn I ran a marathon for the first time. For three months before the race I got up at six every morning to run. Whether it was windy or raining, I kept training. On race day it was especially hot. At thirty kilometres my legs hurt badly and I almost wanted to give up. Although I was exhausted, I kept going to the finish line. The experience taught me that only by persevering can you reach your goal."
+ },
+ {
+  "id": "l5-03-ai",
+  "level": 5,
+  "week": 3,
+  "title": "人工智能与传统行业",
+  "english_title": "AI and traditional industries",
+  "text": "随着人工智能技术的迅速发展，传统行业正面临前所未有的变革。一方面，自动化提高了效率；另一方面，它也引发了人们对就业前景的担忧。如何在创新与稳定之间取得平衡，已成为政策制定者必须回答的问题。",
+  "english": "With the rapid development of artificial intelligence, traditional industries face unprecedented change. On the one hand, automation raises efficiency; on the other, it raises worries about job prospects. How to balance innovation and stability has become a question that policymakers must answer."
+ },
+ {
+  "id": "l5-08-analects",
+  "level": 5,
+  "week": 8,
+  "title": "论语·学而",
+  "english_title": "The Analects: on learning",
+  "text": "学而时习之，不亦说乎？有朋自远方来，不亦乐乎？",
+  "english": "To learn, and to practise what you have learned at the right times: is that not a pleasure? To have friends come from far away: is that not a joy? (Here 说 is read yuè and means \"pleased\", an old usage modern readers must learn.)"
+ }
 ]
