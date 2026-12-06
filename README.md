@@ -26,6 +26,14 @@ Lín lǎoshī, the tutor avatar. Audio uses Microsoft's natural online voice and
 falls back to the Windows voice offline; for the fallback, add the Chinese
 (Simplified) speech pack in Windows Settings > Time & language > Speech.
 
+W3 adds the daily routine: **Start session** on Today runs your level's
+blocks (Review, New material, Listening, Speaking, Writing at Level 1) with a
+countdown each, the right tool inside each block, and your place saved if you
+stop. **Course** shows the five levels and every week's theme, grammar,
+checkpoint and how many of its words you have started. **Progress** shows your
+streak, minutes, a six-month study calendar, words by level and the weekly
+review checklist with notes for your tutor.
+
 ## One-time setup (Windows 10 or 11)
 
 Install these once, accepting the defaults:

@@ -3,7 +3,10 @@ import { NAV, Sidebar, type ScreenId } from "./components/Sidebar";
 import { ServerStatusBanner } from "./components/ServerStatusBanner";
 import { useServerStatus } from "./hooks/useServerStatus";
 import { SessionProvider, useSession } from "./hooks/useSession";
+import { CourseScreen } from "./screens/CourseScreen";
 import { LearnScreen } from "./screens/LearnScreen";
+import { ProgressScreen } from "./screens/ProgressScreen";
+import { SessionScreen } from "./screens/SessionScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
 import { ReadScreen } from "./screens/ReadScreen";
 import { ReviewScreen } from "./screens/ReviewScreen";
@@ -24,7 +27,7 @@ function Shell() {
   const [screen, setScreen] = useState<ScreenId>("today");
   const { status, retry } = useServerStatus();
   const { state } = useSession();
-  const title = screen === "settings" ? "Settings" : NAV.find((n) => n.id === screen)?.label ?? "";
+  const title = screen === "settings" ? "Settings" : screen === "session" ? "Session" : NAV.find((n) => n.id === screen)?.label ?? "";
 
   // Theme follows the learner's setting; "system" leaves it to Windows.
   const theme = state.status === "signedIn" ? state.user.settings.theme : "system";
@@ -56,6 +59,12 @@ function Shell() {
           <ServerStatusBanner status={status} onRetry={() => void retry()} />
           {screen === "today" ? (
             <TodayScreen serverOnline={status.state === "online"} onNavigate={setScreen} />
+          ) : screen === "session" ? (
+            <SessionScreen onExit={() => setScreen("today")} />
+          ) : screen === "course" ? (
+            <CourseScreen />
+          ) : screen === "progress" ? (
+            <ProgressScreen />
           ) : screen === "review" ? (
             <ReviewScreen onLearn={() => setScreen("learn")} />
           ) : screen === "learn" ? (

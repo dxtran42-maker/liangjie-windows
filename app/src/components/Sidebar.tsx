@@ -1,6 +1,6 @@
 export type ScreenId =
   | "today" | "course" | "review" | "learn" | "pronounce"
-  | "write" | "read" | "tests" | "progress" | "settings";
+  | "write" | "read" | "tests" | "progress" | "settings" | "session";
 
 interface NavEntry { id: ScreenId; label: string; hanzi: string }
 
@@ -27,7 +27,7 @@ export function Sidebar({ current, onSelect }: SidebarProps) {
       key={entry.id}
       type="button"
       className="nav-item"
-      aria-current={entry.id === current ? "page" : undefined}
+      aria-current={entry.id === current || (entry.id === "today" && current === "session") ? "page" : undefined}
       onClick={() => onSelect(entry.id)}
     >
       <span className="nav-hanzi" aria-hidden="true">{entry.hanzi}</span>

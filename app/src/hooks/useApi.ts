@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { friendlyMessage } from "../api/errors";
 
 export type Loadable<T> =
@@ -25,5 +25,7 @@ export function useApi<T>(load: () => Promise<T>, deps: unknown[]): Loadable<T> 
     };
   }, [run, tick]);
 
-  return { ...result, reload: () => setTick((t) => t + 1) };
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  // Same object until the result changes, so callers can use it in effect dependencies.
+  return useMemo(() => ({ ...result, reload }), [result, reload]);
 }
