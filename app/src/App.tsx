@@ -6,6 +6,7 @@ import { SessionProvider, useSession } from "./hooks/useSession";
 import { CourseScreen } from "./screens/CourseScreen";
 import { LearnScreen } from "./screens/LearnScreen";
 import { ProgressScreen } from "./screens/ProgressScreen";
+import { PronounceScreen } from "./screens/PronounceScreen";
 import { SessionScreen } from "./screens/SessionScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
 import { ReadScreen } from "./screens/ReadScreen";
@@ -69,6 +70,8 @@ function Shell() {
             <ReviewScreen onLearn={() => setScreen("learn")} />
           ) : screen === "learn" ? (
             <LearnScreen onReview={() => setScreen("review")} />
+          ) : screen === "pronounce" ? (
+            <PronounceScreen />
           ) : screen === "read" ? (
             <ReadScreen />
           ) : screen === "write" ? (

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { friendlyMessage } from "../api/errors";
 import { TutorSays } from "../components/Avatar";
+import { GrammarDrills } from "../components/GrammarDrills";
 import { HanziCanvas } from "../components/HanziCanvas";
 import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
@@ -10,7 +11,7 @@ import { addCards, getDeckSummary, getNewWords } from "../services/cardsService"
 import type { Word } from "../services/curriculumService";
 import { searchDictionary, type DictionaryEntry } from "../services/referenceService";
 
-type Tab = "new" | "dictionary";
+type Tab = "new" | "grammar" | "dictionary";
 
 export function LearnScreen({ onReview }: { onReview: () => void }) {
   const [tab, setTab] = useState<Tab>("new");
@@ -20,10 +21,11 @@ export function LearnScreen({ onReview }: { onReview: () => void }) {
         <h1 className="page-title" id="learn-title">Learn</h1>
         <div className="segmented" role="group" aria-label="Learn mode">
           <button type="button" aria-pressed={tab === "new"} onClick={() => setTab("new")}>New words</button>
+          <button type="button" aria-pressed={tab === "grammar"} onClick={() => setTab("grammar")}>Grammar</button>
           <button type="button" aria-pressed={tab === "dictionary"} onClick={() => setTab("dictionary")}>Dictionary</button>
         </div>
       </div>
-      {tab === "new" ? <NewWords onReview={onReview} /> : <Dictionary />}
+      {tab === "new" ? <NewWords onReview={onReview} /> : tab === "grammar" ? <GrammarDrills /> : <Dictionary />}
     </section>
   );
 }

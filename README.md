@@ -34,6 +34,13 @@ checkpoint and how many of its words you have started. **Progress** shows your
 streak, minutes, a six-month study calendar, words by level and the weekly
 review checklist with notes for your tutor.
 
+W4 adds speaking, tones and grammar: **Pronounce** has a tone listening quiz
+(which tones you mix up is tracked), a tone lab that records your voice and
+draws its pitch against the tone's shape, and every dialogue to shadow. Learn
+gains **Grammar** drills (put the sentence pieces in order) built from the
+patterns and dialogues you have reached. Write now counts characters you can
+write from memory towards the level's handwriting goal (100 at Level 1).
+
 ## One-time setup (Windows 10 or 11)
 
 Install these once, accepting the defaults:

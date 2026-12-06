@@ -6,6 +6,7 @@ import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
 import { currentWeek, getWeek } from "../services/curriculumService";
+import { getWritingSummary, recordAttempt } from "../services/practiceService";
 
 const MODES: { id: WriteMode; label: string }[] = [
   { id: "watch", label: "Watch" },
@@ -23,6 +24,8 @@ export function WriteScreen() {
   const [stroke, setStroke] = useState<StrokeEvent | null>(null);
   const [finished, setFinished] = useState<number | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [saved, setSaved] = useState(0);
+  const summary = useApi(() => getWritingSummary(), [saved]);
 
   const characters = useMemo(() => {
     if (weekData.state !== "ready") return [];
@@ -79,7 +82,11 @@ export function WriteScreen() {
       <div className="write-layout">
         <div className="write-pad">
           <HanziCanvas character={character} mode={mode} size={400} resetKey={resetKey}
-            onStroke={setStroke} onComplete={(mistakes) => setFinished(mistakes)} />
+            onStroke={setStroke} onComplete={(mistakes) => {
+              setFinished(mistakes);
+              recordAttempt({ kind: "writing", item: character, mode, value: mistakes, correct: mistakes <= 2 })
+                .then(() => setSaved((n) => n + 1), () => undefined);
+            }} />
           <div className="row-gap">
             <button type="button" className="secondary" onClick={restart}>Start again</button>
             <SpeakButton text={info?.word ?? character} />
@@ -105,6 +112,17 @@ export function WriteScreen() {
               ))}
             </div>
           </div>
+          {summary.state === "ready" && (
+            <div className="panel">
+              <h2>Handwriting goal</h2>
+              <div className="level-bar">
+                <span className="level-bar-label">From memory</span>
+                <span className="level-bar-track"><span className="level-bar-known" style={{ width: `${Math.min(100, (summary.data.characters_from_memory / summary.data.target) * 100)}%` }} /></span>
+                <span className="level-bar-num">{summary.data.characters_from_memory} / {summary.data.target}</span>
+              </div>
+              <p className="muted small">A character counts once you write it from memory with no more than 2 slips. {summary.data.characters_practised} practised so far.</p>
+            </div>
+          )}
           <p className="muted small">
             With a mouse, order and direction count more than a perfect shape. A pen tablet works here too.
             Week {week < 5 ? `${week}: trace for now; handwriting from memory starts in week 5.` : `${week}.`}
