@@ -6,12 +6,51 @@
  * Speech adds it.
  */
 import { apiRequestBinary } from "../api/client";
+import { loudness, pulseVoice, setVoiceLevel } from "./voiceLevel";
 
 export type Speed = "normal" | "slow";
 export type VoiceSource = "online" | "windows" | "none";
 
 const urlCache = new Map<string, string>();
 let current: HTMLAudioElement | null = null;
+
+let audioContext: AudioContext | null = null;
+
+/** Follows the loudness of a playing clip so the tutor's mouth moves with it. */
+function measure(audio: HTMLAudioElement): void {
+  try {
+    const Ctx = globalThis.AudioContext;
+    if (!Ctx) return;
+    audioContext ??= new Ctx();
+    // A suspended context would silence the clip, so measure only once it runs.
+    if (audioContext.state !== "running") {
+      void audioContext.resume();
+      return;
+    }
+    const source = audioContext.createMediaElementSource(audio);
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 512;
+    source.connect(analyser);
+    analyser.connect(audioContext.destination);
+    const buffer = new Uint8Array(analyser.fftSize);
+    let smooth = 0;
+    const tick = () => {
+      if (audio.paused || audio.ended) {
+        setVoiceLevel(0);
+        return;
+      }
+      analyser.getByteTimeDomainData(buffer);
+      // Open quickly, close a little slower, like a real mouth.
+      const target = loudness(buffer);
+      smooth = target > smooth ? smooth + (target - smooth) * 0.6 : smooth + (target - smooth) * 0.3;
+      setVoiceLevel(smooth);
+      requestAnimationFrame(tick);
+    };
+    audio.addEventListener("playing", () => requestAnimationFrame(tick));
+  } catch {
+    // No Web Audio: the mouth falls back to its simple CSS movement.
+  }
+}
 
 export interface SpeakDeps {
   fetchAudio: (text: string, speed: Speed) => Promise<Blob>;
@@ -29,8 +68,9 @@ const browserDeps: SpeakDeps = {
       current?.pause();
       const audio = new Audio(url);
       current = audio;
-      audio.onended = () => resolve();
-      audio.onpause = () => resolve();
+      measure(audio);
+      audio.onended = () => { setVoiceLevel(0); resolve(); };
+      audio.onpause = () => { setVoiceLevel(0); resolve(); };
       audio.onerror = () => reject(new Error("audio could not play"));
       audio.play().catch(reject);
     }),
@@ -44,8 +84,9 @@ const browserDeps: SpeakDeps = {
       utterance.lang = "zh-CN";
       if (voice) utterance.voice = voice;
       utterance.rate = speed === "slow" ? 0.6 : 0.9;
-      utterance.onend = () => resolve(true);
-      utterance.onerror = () => resolve(false);
+      utterance.onboundary = () => pulseVoice();
+      utterance.onend = () => { setVoiceLevel(0); resolve(true); };
+      utterance.onerror = () => { setVoiceLevel(0); resolve(false); };
       synth.cancel();
       synth.speak(utterance);
     }),
@@ -60,6 +101,7 @@ export function setAudioDeps(next: Partial<SpeakDeps>): void {
 /** Stops whatever is playing. */
 export function stopSpeaking(): void {
   current?.pause();
+  setVoiceLevel(0);
   globalThis.speechSynthesis?.cancel();
 }
 

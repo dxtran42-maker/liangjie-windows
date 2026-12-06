@@ -56,7 +56,7 @@ function Chat({ onRolePlay }: { onRolePlay: () => void }) {
   if (!talk.conversation) {
     return (
       <div className="panel talk-start">
-        <TutorSays mood={busy ? "thinking" : "happy"} size={user.settings.avatar_size}>
+        <TutorSays mood={busy ? "thinking" : "happy"} gesture={busy ? undefined : "wave"} size={user.settings.avatar_size}>
           {busy ? "等一下… Let me think of something to say." : "你好！ What shall we talk about? I'll keep to words you know and help when you slip."}
         </TutorSays>
         <div className="topic-chips">
@@ -68,6 +68,10 @@ function Chat({ onRolePlay }: { onRolePlay: () => void }) {
       </div>
     );
   }
+
+  // She points when your latest line has a correction, replaying the gesture for each new one.
+  const lastLearner = [...talk.conversation.lines].reverse().find((l) => l.role === "learner");
+  const gesture = lastLearner?.correction ? "point" : undefined;
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -102,7 +106,7 @@ function Chat({ onRolePlay }: { onRolePlay: () => void }) {
         <div ref={end} />
       </div>
       <div className="talk-input">
-        <Avatar mood={mood} size="small" />
+        <Avatar key={lastLearner?.id ?? "start"} mood={mood} gesture={gesture} size="small" />
         <form className="search-row talk-form" onSubmit={(e) => void send(e)}>
           <input className="search-input" value={text} onChange={(e) => setText(e.target.value)} lang="zh-Hans" disabled={busy}
             placeholder="Type in Chinese (pinyin or English is fine too, she'll help)" aria-label="Your answer" />

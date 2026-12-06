@@ -107,7 +107,7 @@ export function NewWords({ onReview }: { onReview: () => void }) {
                 <HanziCanvas key={`${word.id}-${ch}`} character={ch} mode="watch" size={[...word.simplified].length > 1 ? 150 : 220} />
               ))}
             </div>
-            <TutorSays mood={speaking ? "speaking" : "calm"} size="small">
+            <TutorSays key={word.id} mood={speaking ? "speaking" : "calm"} gesture="point" size="small">
               Listen, say it aloud three times, and watch the strokes.
             </TutorSays>
           </div>

@@ -78,7 +78,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
 
       {allDone ? (
         <div className="panel">
-          <TutorSays mood="happy" size={user.settings.avatar_size}>
+          <TutorSays mood="happy" gesture="wave" size={user.settings.avatar_size}>
             今天的学习完成了！ Today's study is done: {Math.round(totalSpent / 60)} minutes. Come back tomorrow to keep your streak.
           </TutorSays>
           <div className="form-actions"><button type="button" className="start" onClick={onExit}>Back to Today</button></div>

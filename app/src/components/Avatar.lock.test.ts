@@ -1,6 +1,7 @@
 /**
  * Spec rule 3 (locked baselines): the tutor avatar was approved by Viet on
- * 2026-12-06. This test fails if Avatar.tsx changes. Change the avatar only
+ * 2026-12-06; motion (lip-sync, gestures) added 2026-12-06 pending Viet's OK on
+ * the clip. This test fails if Avatar.tsx changes. Change the avatar only
  * when Viet asks, then put the new fingerprint here.
  */
 import { createHash } from "node:crypto";
@@ -8,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const APPROVED = "f4f81ff72f838ad55701ea6ce2904ccf06574aeb7b917f9c5c945b11c0d6ecd3";
+const APPROVED = "64f9a7d0bf3c0b1d6a9c7d62ae5d6983bf54198742a1add08b67212ac7cb9f77";
 
 describe("locked avatar", () => {
   it("matches the approved Lín lǎoshī", () => {

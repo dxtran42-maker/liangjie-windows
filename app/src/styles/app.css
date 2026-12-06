@@ -182,10 +182,32 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--ink-faint); border
   background: var(--paper-raised); border-left: 1px solid var(--ink-faint); border-bottom: 1px solid var(--ink-faint); transform: rotate(45deg);
 }
 .avatar-mouth-talk { animation: talk 0.28s ease-in-out infinite alternate; transform-origin: 60px 73px; }
+/* Once the real voice drives the mouth (Avatar.tsx), the stand-in movement stops. */
+.avatar-mouth-talk[data-live] { animation: none; transition: ry 60ms linear, rx 60ms linear; }
 @keyframes talk { from { transform: scaleY(0.4); } to { transform: scaleY(1.1); } }
 .avatar-eyes { animation: blink 5s infinite; transform-origin: 60px 60px; }
 @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
-@media (prefers-reduced-motion: reduce) { .avatar-mouth-talk, .avatar-eyes { animation: none; } }
+
+/* Gestures. The head turns about the neck, the body breathes, the arm waves from the shoulder. */
+.avatar-body { animation: breathe 4.8s ease-in-out infinite; transform-origin: 60px 120px; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-0.6px) scale(1.006); } }
+.avatar-head { transform-origin: 60px 84px; transition: transform 0.4s ease; animation: sway 7s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 70% { transform: rotate(-1.4deg); } }
+.avatar[data-mood="happy"] .avatar-head { animation: nod 0.9s ease-in-out 2; }
+@keyframes nod { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(-2deg) translateY(2.2px); } 70% { transform: rotate(1deg) translateY(-0.6px); } }
+.avatar[data-mood="thinking"] .avatar-head { animation: none; transform: rotate(-7deg) translateX(-1px); }
+.avatar[data-mood="speaking"] .avatar-head { animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: rotate(0deg) translateY(0); } 25% { transform: rotate(1.8deg) translateY(-0.6px); } 60% { transform: rotate(-1.2deg) translateY(0.4px); } }
+.avatar-arm { transform-origin: 92px 120px; animation: arm-up 0.35s ease-out both; }
+.avatar[data-gesture="wave"] .avatar-arm { animation: arm-up 0.35s ease-out both, wave 0.5s ease-in-out 0.35s 4 alternate; }
+.avatar[data-gesture="point"] .avatar-arm { animation: arm-up 0.35s ease-out both, jab 0.7s ease-in-out 0.35s 2; }
+@keyframes arm-up { from { transform: translateY(26px) rotate(12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes jab { 0%, 100% { transform: none; } 50% { transform: translate(1.5px, -1.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-mouth-talk, .avatar-eyes, .avatar-body, .avatar-head, .avatar-arm,
+  .avatar[data-mood] .avatar-head, .avatar[data-gesture] .avatar-arm { animation: none; }
+}
 
 /* Speak button */
 .speak { display: inline-flex; align-items: center; gap: var(--space-2); }
