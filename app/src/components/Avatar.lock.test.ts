@@ -1,6 +1,6 @@
 /**
  * Spec rule 3 (locked baselines): the tutor avatar was approved by Viet on
- * 2026-12-06; motion (lip-sync, gestures) added 2026-12-06 pending his OK on
+ * 2026-12-06; motion (lip-sync, gestures) added 2026-12-06 pending Viet's OK on
  * the clip. This test fails if Avatar.tsx changes. Change the avatar only
  * when Viet asks, then put the new fingerprint here.
  */
