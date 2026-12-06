@@ -16,7 +16,7 @@ def test_writing_summary_counts_memory_characters(auth_client):
     assert summary["characters_practised"] == 2
     assert summary["characters_from_memory"] == 1
     assert summary["target"] == 100
-    assert summary["characters"][0] == {"character": "吃", "attempts": 3, "best_mistakes": 1, "from_memory": True}
+    assert summary["characters"][0] == {"character": "吃", "attempts": 3, "best_mistakes": 1, "from_memory": True, "best_score": None}
 
 
 def test_grammar_drills_follow_the_week(auth_client):

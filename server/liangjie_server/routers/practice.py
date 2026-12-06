@@ -5,11 +5,11 @@ import re
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from .. import reference
+from .. import handwriting, reference
 from ..deps import SessionDep, UserDep
 from ..models import Dialogue, GrammarPoint, PracticeAttempt, Vocabulary
 from ..progress import current_level, current_week, weeks_in_level
@@ -28,6 +28,7 @@ class AttemptIn(BaseModel):
 
 class AttemptOut(AttemptIn):
     id: int
+    score: int | None = None
     at: datetime
 
 
@@ -46,6 +47,8 @@ class CharacterProgress(BaseModel):
     attempts: int
     best_mistakes: int
     from_memory: bool
+    # The best shape score the server gave (null until a scored attempt).
+    best_score: int | None = None
 
 
 class WritingSummary(BaseModel):
@@ -69,6 +72,7 @@ def writing_summary(user: UserDep, session: SessionDep) -> WritingSummary:
             attempts=len(attempts),
             best_mistakes=min(a.value for a in attempts),
             from_memory=any(a.mode == "memory" and a.value <= 2 for a in attempts),
+            best_score=max((a.score for a in attempts if a.score is not None), default=None),
         )
         for ch, attempts in by_char.items()
     ]
@@ -203,3 +207,43 @@ def tone_summary(user: UserDep, session: SessionDep) -> ToneStats:
     counts = Counter((r.expected, r.value) for r in rows)
     confusion = {str(e): {str(a): counts.get((e, a), 0) for a in range(1, 5)} for e in range(1, 5)}
     return ToneStats(attempts=len(rows), correct=sum(r.correct for r in rows), confusion=confusion)
+
+
+# Handwriting scored on the server ------------------------------------------
+
+class WritingIn(BaseModel):
+    character: str = Field(min_length=1, max_length=1)
+    mode: str = Field(pattern="^(trace|memory)$")
+    mistakes: int = Field(0, ge=0, le=200)
+    # The strokes as drawn, in order: each a list of [x, y] points in Hanzi Writer's 0-1024 space.
+    strokes: list[list[list[float]]] = Field(max_length=64)
+
+
+class StrokeScore(BaseModel):
+    stroke: int
+    distance: float | None
+    score: int
+
+
+class WritingScore(BaseModel):
+    attempt_id: int
+    score: int
+    strokes: list[StrokeScore]
+    from_memory: bool
+
+
+@router.post("/writing/score", response_model=WritingScore)
+def score_writing(body: WritingIn, user: UserDep, session: SessionDep) -> WritingScore:
+    data = reference.strokes().get(body.character)
+    if data is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"No stroke data for {body.character!r}.")
+    for stroke in body.strokes:
+        if len(stroke) > 2000 or any(len(p) != 2 for p in stroke):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The strokes could not be read.")
+    total, per_stroke = handwriting.score([[tuple(p) for p in s] for s in body.strokes], data["medians"], body.mistakes)
+    attempt = PracticeAttempt(user_id=user.id, kind="writing", item=body.character, mode=body.mode, value=body.mistakes,
+                              correct=body.mistakes <= 2, expected=len(data["medians"]), score=total)
+    session.add(attempt)
+    session.commit()
+    return WritingScore(attempt_id=attempt.id, score=total, strokes=[StrokeScore(**s) for s in per_stroke],
+                        from_memory=body.mode == "memory" and body.mistakes <= 2)

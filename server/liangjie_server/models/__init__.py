@@ -222,6 +222,8 @@ class PracticeAttempt(Base):
     # writing: mistakes; tone: answered tone; speech: score 0-100
     value: Mapped[int] = mapped_column(default=0)
     expected: Mapped[int] = mapped_column(default=0)
+    # writing: the server's shape score 0-100 from the drawn strokes (null when not scored)
+    score: Mapped[int | None] = mapped_column(Integer, default=None)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
 
 

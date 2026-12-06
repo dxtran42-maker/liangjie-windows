@@ -25,7 +25,12 @@ interface SessionValue {
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-const defaultStore = browserTokenStore();
+let defaultStore: TokenStore = browserTokenStore();
+
+/** main.tsx sets the Credential Manager store before the app renders. */
+export function setDefaultTokenStore(store: TokenStore): void {
+  defaultStore = store;
+}
 let token: string | null = null;
 setTokenProvider(() => token);
 
