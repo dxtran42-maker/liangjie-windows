@@ -17,10 +17,13 @@ dependencies = [
     "pyjwt>=2.10,<3",
     "bcrypt>=4.2,<6",
     "edge-tts>=7,<8",
+    "keyring>=25,<26",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=9.2,<10", "httpx2>=2.18,<3"]
+# For scripts/build_examples.py (developers only).
+content = ["pypinyin>=0.55,<1"]
 
 [tool.setuptools.packages.find]
 include = ["liangjie_server*"]

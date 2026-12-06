@@ -240,3 +240,69 @@ class TestResult(Base):
     passed: Mapped[bool] = mapped_column(default=False)
     details: Mapped[dict[str, Any]] = mapped_column(default=dict)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+
+# AI features (Gemini) and example sentences -----------------------------------
+
+class WordExample(Base):
+    """An example sentence for a word, keyed by the word's simplified form."""
+
+    __tablename__ = "word_examples"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    word: Mapped[str] = mapped_column(String(40), index=True)
+    chinese: Mapped[str] = mapped_column(Text)
+    pinyin: Mapped[str] = mapped_column(Text, default="")
+    english: Mapped[str] = mapped_column(Text, default="")
+    # tatoeba | gemini
+    source: Mapped[str] = mapped_column(String(12), default="tatoeba")
+    # Set when a tutor has checked the sentence; reviewed sentences survive content updates.
+    reviewed: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AiCall(Base):
+    """One request to the AI service, counted against the daily limit."""
+
+    __tablename__ = "ai_calls"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # examples | chat | story | check
+    kind: Mapped[str] = mapped_column(String(12))
+    ok: Mapped[bool] = mapped_column(default=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+
+class ChatMessage(Base):
+    """A line of a conversation with Lín lǎoshī."""
+
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    conversation: Mapped[str] = mapped_column(String(36), index=True)
+    # learner | tutor
+    role: Mapped[str] = mapped_column(String(8))
+    chinese: Mapped[str] = mapped_column(Text)
+    pinyin: Mapped[str] = mapped_column(Text, default="")
+    english: Mapped[str] = mapped_column(Text, default="")
+    # The tutor's gentle correction of the learner's previous line, if it needed one.
+    correction: Mapped[str] = mapped_column(Text, default="")
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+
+class GeneratedReading(Base):
+    """A graded story written by the AI for a level and week, kept for the reading room."""
+
+    __tablename__ = "generated_readings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[int]
+    week: Mapped[int]
+    title: Mapped[str] = mapped_column(String(80))
+    english_title: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    english: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

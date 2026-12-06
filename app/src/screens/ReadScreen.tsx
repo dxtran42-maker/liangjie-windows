@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { friendlyMessage } from "../api/errors";
 import { SpeakButton } from "../components/SpeakButton";
+import { WordExamples } from "../components/WordExamples";
 import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { addCards } from "../services/cardsService";
@@ -113,6 +114,7 @@ function WordDetail({ entries }: { entries: DictionaryEntry[] }) {
         </div>
       ))}
       <SpeakButton text={first.simplified} />
+      <WordExamples key={first.simplified} word={first.simplified} compact />
     </div>
   );
 }

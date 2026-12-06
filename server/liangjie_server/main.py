@@ -9,7 +9,8 @@ from .config import Settings, get_settings
 from .content_import import import_content
 from .db import make_engine, run_migrations
 from .backup import backup_if_due
-from .routers import auth, backups, cards, curriculum, health, practice, reference, sessions, tests, tts, users
+from .routers import ai, auth, backups, cards, curriculum, examples, health, practice, reference, sessions, tests, tts, users
+from .secrets import make_store
 from .security import load_or_create_secret
 
 
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = session_factory
     app.state.secret = load_or_create_secret(settings.resolved_data_dir())
+    app.state.secrets = make_store(settings.secret_store, settings.resolved_data_dir())
     if settings.auto_backup:
         backup_if_due(engine, settings.resolved_data_dir())
 
@@ -39,6 +41,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    for router in (health.router, auth.router, users.router, curriculum.router, cards.router, reference.router, tts.router, sessions.router, practice.router, tests.router, backups.router):
+    for router in (health.router, auth.router, users.router, curriculum.router, cards.router, reference.router, tts.router, sessions.router, practice.router, tests.router, backups.router, ai.router, examples.router):
         app.include_router(router, prefix="/v1")
     return app

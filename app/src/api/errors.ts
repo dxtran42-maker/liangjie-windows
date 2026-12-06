@@ -51,7 +51,8 @@ export function isApiError(error: unknown): error is ApiError {
 export function friendlyMessage(error: unknown): string {
   if (error instanceof HttpStatusError) {
     if (error.status === 422) return "Some of the details are not valid. Check them and try again.";
-    if (error.status >= 500) return "The server hit a problem. Try again in a moment.";
+    // 502 and 503 carry a specific reason (for example, the AI service can't be reached).
+    if (error.status >= 500 && !((error.status === 502 || error.status === 503) && error.detail)) return "The server hit a problem. Try again in a moment.";
     return error.detail;
   }
   if (error instanceof NetworkError) return "Can't reach the LiangJie server. Is it running?";

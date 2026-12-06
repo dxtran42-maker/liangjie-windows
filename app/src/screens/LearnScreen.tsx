@@ -4,6 +4,7 @@ import { TutorSays } from "../components/Avatar";
 import { GrammarDrills } from "../components/GrammarDrills";
 import { HanziCanvas } from "../components/HanziCanvas";
 import { SpeakButton } from "../components/SpeakButton";
+import { WordExamples } from "../components/WordExamples";
 import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
@@ -98,6 +99,7 @@ export function NewWords({ onReview }: { onReview: () => void }) {
               <SpeakButton text={word.simplified} label="Slowly" speed="slow" onSpeaking={setSpeaking} />
             </div>
             <p className="muted small">Week {word.intro_week}{word.hsk_level ? ` · HSK ${word.hsk_level}` : ""}{word.pos ? ` · ${word.pos}` : ""}</p>
+            <WordExamples word={word.simplified} />
           </div>
           <div className="learn-strokes">
             <div className="stroke-row">
@@ -151,6 +153,7 @@ function Dictionary() {
   const [results, setResults] = useState<DictionaryEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
 
   async function search(event: FormEvent) {
     event.preventDefault();
@@ -159,6 +162,7 @@ function Dictionary() {
     setError(null);
     try {
       setResults(await searchDictionary(query.trim()));
+      setOpen(null);
     } catch (caught) {
       setError(friendlyMessage(caught));
     } finally {
@@ -197,6 +201,9 @@ function Dictionary() {
                   {e.app_level && <span className="badge">Level {e.app_level}</span>}
                 </div>
                 <p className="dict-meaning">{e.meanings.slice(0, 4).join("; ")}</p>
+                {open === i ? <WordExamples word={e.simplified} compact /> : (
+                  <button type="button" className="link-button small" onClick={() => setOpen(i)}>Example sentences</button>
+                )}
               </div>
               <div className="dict-actions">
                 <SpeakButton text={e.simplified} label="" />

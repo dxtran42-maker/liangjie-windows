@@ -10,6 +10,8 @@ export const studySettingsSchema = z.object({
   theme: z.enum(["system", "light", "dark"]),
   avatar_size: z.enum(["small", "medium", "large"]),
   show_traditional: z.boolean(),
+  ai_model: z.string().default("gemini-3.6-flash"),
+  ai_daily_limit: z.number().int().default(100),
 });
 
 export const userSchema = z.object({

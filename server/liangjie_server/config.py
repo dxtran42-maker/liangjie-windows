@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     import_content: bool = True
     # Copy the database to <data folder>/backups once a day at start-up.
     auto_backup: bool = True
+    # Where secrets such as the Gemini key live: keyring (Windows Credential Manager), file or memory.
+    secret_store: str = "keyring"
     # Origins the desktop app's web view uses: Vite in development, Tauri on Windows.
     cors_origins: list[str] = [
         "http://localhost:1420",

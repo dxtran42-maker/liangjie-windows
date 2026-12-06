@@ -1,0 +1,39 @@
+name: Example sentences
+
+# Rebuilds server/liangjie_server/content/examples.json from the latest Tatoeba export
+# and pushes it to a new branch, ready for a pull request. Start it from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Server environment
+        working-directory: server
+        run: pip install -e ".[content]"
+      - name: Download Tatoeba
+        run: |
+          mkdir -p /tmp/tatoeba && cd /tmp/tatoeba
+          curl -sSfL -o sentences.tar.bz2 https://downloads.tatoeba.org/exports/sentences.tar.bz2
+          curl -sSfL -o links.tar.bz2 https://downloads.tatoeba.org/exports/links.tar.bz2
+          tar -xjf sentences.tar.bz2 && tar -xjf links.tar.bz2
+          ls -la
+      - name: Pick sentences
+        run: python scripts/build_examples.py --sentences /tmp/tatoeba/sentences.csv --links /tmp/tatoeba/links.csv
+      - name: Push a branch
+        run: |
+          branch="examples-data-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add server/liangjie_server/content/examples.json
+          git commit -m "Example sentences from Tatoeba (run ${GITHUB_RUN_ID})"
+          git push origin "$branch"

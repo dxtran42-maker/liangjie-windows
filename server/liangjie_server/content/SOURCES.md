@@ -20,4 +20,10 @@
   AI and Analects texts are the plan's own samples; the rest were written for the app from the
   course word list. All need the same tutor check as the words.
 
+* `examples.json` holds example sentences from Tatoeba (tatoeba.org), licensed CC BY 2.0 FR;
+  each entry keeps its Tatoeba sentence numbers in `ref`. Built by `scripts/build_examples.py`
+  (the "Example sentences" GitHub workflow). Pinyin for these comes from pypinyin, word by word,
+  so an occasional tone or reading may be off. Words with no Tatoeba sentence get sentences
+  from Gemini inside the app, kept in the database and marked as AI-written.
+
 Entries are marked `reviewed: false` until a tutor has checked them.
