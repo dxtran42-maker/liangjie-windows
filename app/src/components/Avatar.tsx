@@ -3,8 +3,9 @@
  * app. Moods: calm (default), happy (after a good answer), thinking, speaking
  * (mouth moves while audio plays).
  *
- * Spec rule 3 (locked baselines): once Viet approves this look, it does not
- * change unless he asks.
+ * Spec rule 3 (locked baselines): Viet approved this look on 2026-12-06, so it
+ * is locked. Avatar.lock.test.ts fails if this file changes; change it only
+ * when Viet asks, then update the fingerprint in that test.
  */
 export type AvatarMood = "calm" | "happy" | "thinking" | "speaking";
 
