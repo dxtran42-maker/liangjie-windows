@@ -1,12 +1,14 @@
 """Dictionary, word splitting, stroke data and the reading room."""
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from .. import reference
 from ..deps import SessionDep, UserDep
-from ..models import Card, Vocabulary
+from ..ai import ask
+from ..models import Card, GeneratedReading, Vocabulary
+from ..tutor_context import describe, learner_context
 from ..progress import current_level, learner_week
 
 router = APIRouter(tags=["reference"])
@@ -100,6 +102,8 @@ def strokes(character: str, _: UserDep) -> StrokeData:
 
 class ReadingSummary(BaseModel):
     id: str
+    # course (written for the app or from the study plan) | ai (written by Gemini for you)
+    source: str = "course"
     level: int
     week: int
     title: str
@@ -121,14 +125,86 @@ def _summary(r: dict, level: int, week: int) -> dict:
 @router.get("/readings", response_model=list[ReadingSummary])
 def readings(user: UserDep, session: SessionDep) -> list[dict]:
     level, week = current_level(user), learner_week(session, user)
-    # Your own level first, then the levels before it (most recent first), then the ones to come.
+    # Your own stories first, then your level, then the levels before it (most recent first), then the ones to come.
     order = sorted(reference.readings(), key=lambda r: (r["level"] > level, -r["level"] if r["level"] <= level else r["level"], r["week"]))
-    return [_summary(r, level, week) for r in order]
+    return [_summary(_generated(g), level, week) for g in _my_stories(session, user)] + [_summary(r, level, week) for r in order]
 
 
 @router.get("/readings/{reading_id}", response_model=Reading)
 def reading(reading_id: str, user: UserDep, session: SessionDep) -> dict:
+    level, week = current_level(user), learner_week(session, user)
+    if reading_id.startswith("ai-"):
+        story = _story(session, user, reading_id)
+        return _summary(_generated(story), level, week)
     for r in reference.readings():
         if r["id"] == reading_id:
-            return _summary(r, current_level(user), learner_week(session, user))
+            return _summary(r, level, week)
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail="There is no such reading.")
+
+
+# Stories written by Gemini ------------------------------------------------
+
+STORY_LENGTH = {1: (60, 120), 2: (150, 250), 3: (300, 450), 4: (500, 700), 5: (700, 900)}
+STORY_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"title": {"type": "STRING"}, "english_title": {"type": "STRING"},
+                   "text": {"type": "STRING"}, "english": {"type": "STRING"}},
+    "required": ["title", "english_title", "text", "english"],
+}
+
+
+class StoryIn(BaseModel):
+    topic: str = Field("", max_length=120)
+
+
+def _generated(g: GeneratedReading) -> dict:
+    return {"id": f"ai-{g.id}", "source": "ai", "level": g.level, "week": g.week, "title": g.title,
+            "english_title": g.english_title, "text": g.text, "english": g.english}
+
+
+def _my_stories(session, user) -> list[GeneratedReading]:
+    return list(session.scalars(select(GeneratedReading).where(GeneratedReading.user_id == user.id).order_by(GeneratedReading.id.desc())))
+
+
+def _story(session, user, reading_id: str) -> GeneratedReading:
+    try:
+        story = session.get(GeneratedReading, int(reading_id.removeprefix("ai-")))
+    except ValueError:
+        story = None
+    if story is None or story.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="There is no such reading.")
+    return story
+
+
+@router.post("/readings/generate", response_model=Reading, status_code=status.HTTP_201_CREATED)
+def generate_story(body: StoryIn, request: Request, user: UserDep, session: SessionDep) -> dict:
+    """A new graded story for the learner's level and week, built from words they have met."""
+    ctx = learner_context(session, user)
+    low, high = STORY_LENGTH[ctx["level"]]
+    system = (
+        "You write graded reading texts for one Mandarin learner. " + describe(ctx)
+        + f" Write an original story or short article of {low} to {high} Chinese characters in simplified Chinese, using mostly "
+        "the words listed and grammar at or below the learner's level; a few new words are fine if the context makes them clear. "
+        "Natural, warm and interesting; no real people's names, no politics. Give a short Chinese title, an English title, "
+        "and a faithful English translation."
+        + (f" Topic: {body.topic.strip()}." if body.topic.strip() else " Topic: this week's theme.")
+    )
+    reply = ask(request, session, user, "story", system, [{"role": "user", "parts": [{"text": "Please write today's story."}]}], STORY_SCHEMA)
+    text = str(reply.get("text", "")).strip()
+    if sum(1 for c in text if reference.HANZI.match(c)) < 20:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="The story came back empty. Try again.")
+    story = GeneratedReading(user_id=user.id, level=ctx["level"], week=ctx["week"], title=str(reply.get("title", "故事"))[:80],
+                             english_title=str(reply.get("english_title", "A story"))[:120], text=text[:4000],
+                             english=str(reply.get("english", ""))[:6000])
+    session.add(story)
+    session.commit()
+    return _summary(_generated(story), ctx["level"], ctx["week"])
+
+
+@router.delete("/readings/{reading_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_story(reading_id: str, user: UserDep, session: SessionDep) -> Response:
+    if not reading_id.startswith("ai-"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Only your own AI stories can be deleted.")
+    session.delete(_story(session, user, reading_id))
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

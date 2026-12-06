@@ -21,6 +21,7 @@ const strokeSchema = z.object({
 });
 const readingSummarySchema = z.object({
   id: z.string(),
+  source: z.enum(["course", "ai"]).default("course"),
   level: z.number().int(),
   week: z.number().int(),
   title: z.string(),
@@ -54,3 +55,8 @@ export function getStrokes(character: string): Promise<StrokeData> {
   }
   return pending;
 }
+
+/** Gemini writes a new graded story for the learner's level and week (needs the Gemini key). */
+export const generateStory = (topic: string) =>
+  apiRequest("/readings/generate", { method: "POST", body: { topic }, schema: readingSchema, timeoutMs: 120_000 });
+export const deleteStory = (id: string) => apiRequest(`/readings/${encodeURIComponent(id)}`, { method: "DELETE", schema: z.null() });
