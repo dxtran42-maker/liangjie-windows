@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from .models import Checkpoint, ContentInfo, CourseWeek, Dialogue, GrammarPoint, Level, Radical, RoutineBlock, Vocabulary
+from .models import WordExample, Checkpoint, ContentInfo, CourseWeek, Dialogue, GrammarPoint, Level, Radical, RoutineBlock, Vocabulary
 
 CONTENT_DIR = Path(__file__).resolve().parent / "content"
 VOCAB_FIELDS = ("traditional", "pinyin", "tones", "meaning", "pos", "hsk_level", "app_level", "intro_week", "source")
@@ -21,8 +21,10 @@ VOCAB_FIELDS = ("traditional", "pinyin", "tones", "meaning", "pos", "hsk_level",
 
 def content_version() -> str:
     digest = hashlib.sha256()
-    for name in ("vocabulary.json", "curriculum.json"):
-        digest.update((CONTENT_DIR / name).read_bytes())
+    for name in ("vocabulary.json", "curriculum.json", "examples.json"):
+        path = CONTENT_DIR / name
+        if path.exists():
+            digest.update(path.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -76,9 +78,23 @@ def import_content(session: Session, force: bool = False) -> bool:
         else:
             word.app_level, word.intro_week = data["app_level"], data["intro_week"]
 
+    import_examples(session)
     session.merge(ContentInfo(key="version", value=version))
     session.commit()
     return True
+
+
+def import_examples(session: Session) -> None:
+    """Bundled (Tatoeba) sentences are replaced as a whole; Gemini's and tutor-checked ones stay."""
+    path = CONTENT_DIR / "examples.json"
+    if not path.exists():
+        return
+    session.execute(delete(WordExample).where(WordExample.source == "tatoeba", WordExample.reviewed.is_(False)))
+    kept = {(e.word, e.chinese) for e in session.scalars(select(WordExample))}
+    for item in _load("examples.json"):
+        if (item["word"], item["chinese"]) not in kept:
+            session.add(WordExample(word=item["word"], chinese=item["chinese"], pinyin=item["pinyin"],
+                                    english=item["english"], source="tatoeba"))
 
 
 def main() -> None:

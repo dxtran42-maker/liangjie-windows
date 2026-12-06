@@ -479,3 +479,15 @@ button.deck-tile:hover { border-color: var(--cinnabar); }
 }
 .option:hover { border-color: var(--cinnabar); }
 .test-result .tutor { margin-bottom: var(--space-4); }
+
+/* Example sentences */
+.examples { margin-top: 14px; text-align: left; border-top: 1px solid var(--ink-faint); padding-top: 10px; }
+.examples-title { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin: 0 0 6px; }
+.example { margin-bottom: 10px; }
+.example p { margin: 0; }
+.example-zh { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.examples[data-compact="true"] .example-zh { font-size: 1rem; }
+.example-zh mark { background: var(--cinnabar-wash); color: inherit; border-radius: 3px; padding: 0 2px; }
+.example-py { color: var(--ink-soft); font-size: 0.9rem; }
+.example-en { font-size: 0.9rem; }
+.example-src { color: var(--ink-soft); font-size: 0.75rem; margin-top: 2px; }

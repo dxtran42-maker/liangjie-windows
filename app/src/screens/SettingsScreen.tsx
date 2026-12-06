@@ -4,6 +4,7 @@ import { useSession, useUser } from "../hooks/useSession";
 import { useApi } from "../hooks/useApi";
 import { changePassword, type StudySettings } from "../services/authService";
 import { createBackup, getBackups, revealInExplorer } from "../services/backupService";
+import { checkAiKey, getAiStatus, openWebPage, removeAiKey, saveAiKey } from "../services/aiService";
 
 const LEVEL_NAMES = ["Beginner", "Advanced beginner", "Intermediate", "Advanced intermediate", "Advanced"];
 
@@ -108,6 +109,8 @@ export function SettingsScreen() {
         </div>
       </form>
 
+      <AiPanel />
+
       <PasswordPanel />
 
       <BackupPanel />
@@ -197,6 +200,89 @@ function BackupPanel() {
         <button type="button" className="secondary" disabled={busy} onClick={() => void backUpNow()}>{busy ? "Backing up…" : "Back up now"}</button>
         {list.state === "ready" && latest && (
           <button type="button" className="link-button" onClick={() => void revealInExplorer(`${list.data.folder}\\${latest.name}`)}>Show in Explorer</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AiPanel() {
+  const { update } = useSession();
+  const [round, setRound] = useState(0);
+  const status = useApi(() => getAiStatus(), [round]);
+  const [key, setKey] = useState("");
+  const [model, setModel] = useState<string | null>(null);
+  const [limit, setLimit] = useState<number | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function run(action: () => Promise<string>) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      setMessage({ ok: true, text: await action() });
+      setRound((r) => r + 1);
+    } catch (caught) {
+      setMessage({ ok: false, text: friendlyMessage(caught) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (status.state !== "ready") return null;
+  const s = status.data;
+  const chosenModel = model ?? s.model;
+  const chosenLimit = limit ?? s.daily_limit;
+
+  return (
+    <div className="panel">
+      <h2>AI tutor (Google Gemini)</h2>
+      <p className="muted small">
+        Conversation with Lín lǎoshī, AI-written stories and example sentences for rarer words use Gemini with your own key.
+        The key is kept in Windows Credential Manager on this PC only, and is sent only to Google.
+      </p>
+      {s.has_key ? (
+        <p className="small">Key ending <strong>…{s.key_hint}</strong> is saved. Used today: {s.used_today} of {s.daily_limit} requests.</p>
+      ) : (
+        <form className="search-row" onSubmit={(e) => { e.preventDefault(); void run(async () => { await saveAiKey(key.trim()); setKey(""); return "Key saved. Press Test to check it."; }); }}>
+          <input className="search-input" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)}
+            placeholder="Paste your Gemini API key" aria-label="Gemini API key" />
+          <button type="submit" className="start" disabled={busy || key.trim().length < 20}>Save key</button>
+        </form>
+      )}
+      <div className="form-grid">
+        <label className="field">
+          <span>Model</span>
+          <select value={chosenModel} onChange={(e) => setModel(e.target.value)}>
+            {[...new Set([s.model, ...s.models])].map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+          <small>Flash is quick and cheap; Flash-Lite is cheaper still.</small>
+        </label>
+        <label className="field">
+          <span>Daily limit (requests)</span>
+          <input type="number" min={0} max={2000} value={chosenLimit} onChange={(e) => setLimit(Number(e.target.value))} />
+          <small>A guard against surprise bills. 0 turns AI off.</small>
+        </label>
+      </div>
+      <p className="muted small">
+        Also set a spending cap for your key in Google AI Studio, so Google stops charging at a limit you choose.{" "}
+        <button type="button" className="link-button" onClick={() => void openWebPage("https://aistudio.google.com/")}>Open AI Studio</button>
+      </p>
+      {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+      <div className="form-actions">
+        {(model !== null || limit !== null) && (
+          <button type="button" className="start" disabled={busy}
+            onClick={() => void run(async () => { await update({ settings: { ai_model: chosenModel, ai_daily_limit: chosenLimit } }); setModel(null); setLimit(null); return "Saved."; })}>
+            Save AI settings
+          </button>
+        )}
+        {s.has_key && (
+          <>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void run(async () => `Gemini answered: ${(await checkAiKey()).reply}`)}>
+              {busy ? "Working…" : "Test"}
+            </button>
+            <button type="button" className="link-button" disabled={busy} onClick={() => void run(async () => { await removeAiKey(); return "Key removed from this PC."; })}>Remove key</button>
+          </>
         )}
       </div>
     </div>

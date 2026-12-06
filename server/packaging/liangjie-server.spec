@@ -1,16 +1,18 @@
 # PyInstaller recipe for the bundled server. Build from the server folder:
 #   pyinstaller packaging/liangjie-server.spec --noconfirm
 # Output: dist/liangjie-server/ (a folder with liangjie-server.exe on Windows).
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import copy_metadata, collect_data_files, collect_submodules
 
 datas = collect_data_files("liangjie_server", include_py_files=True)  # migrations are loaded as files
 datas += collect_data_files("edge_tts")
 datas += collect_data_files("certifi")
+datas += copy_metadata("keyring")
 hiddenimports = (
     collect_submodules("liangjie_server")
     + collect_submodules("uvicorn")
     + collect_submodules("alembic")
-    + ["edge_tts", "bcrypt", "jwt"]
+    + collect_submodules("keyring")
+    + ["edge_tts", "bcrypt", "jwt", "win32ctypes.core"]
 )
 
 a = Analysis(

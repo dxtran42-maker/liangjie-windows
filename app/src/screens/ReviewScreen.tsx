@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { TutorSays, type AvatarMood } from "../components/Avatar";
 import { SpeakButton } from "../components/SpeakButton";
+import { WordExamples } from "../components/WordExamples";
 import { ToneText } from "../components/ToneText";
 import { useReviewSession } from "../hooks/useReviewSession";
 import { useUser } from "../hooks/useSession";
@@ -84,6 +85,7 @@ export function ReviewScreen({ onLearn }: { onLearn: () => void }) {
               <p className="flashcard-pinyin"><ToneText pinyin={word.pinyin} tones={word.tones} /></p>
               <p className="flashcard-meaning">{word.meaning}</p>
               <SpeakButton text={word.simplified} onSpeaking={setSpeaking} />
+              <WordExamples key={word.simplified} word={word.simplified} compact />
             </>
           ) : (
             <button type="button" className="secondary reveal" onClick={reveal}>Show answer <kbd>Space</kbd></button>

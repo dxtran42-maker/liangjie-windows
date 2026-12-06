@@ -13,6 +13,8 @@ DEFAULT_SETTINGS = {
     "theme": "system",
     "avatar_size": "medium",
     "show_traditional": False,
+    "ai_model": "gemini-3.6-flash",
+    "ai_daily_limit": 100,
 }
 
 
@@ -25,6 +27,9 @@ class StudySettings(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     avatar_size: Literal["small", "medium", "large"] = "medium"
     show_traditional: bool = False
+    # Gemini model and the most AI requests allowed in a day (a guard against surprise bills).
+    ai_model: str = Field("gemini-3.6-flash", max_length=60, pattern=r"^[a-z0-9.\-]+$")
+    ai_daily_limit: int = Field(100, ge=0, le=2000)
 
 
 class StudySettingsPatch(BaseModel):
@@ -35,6 +40,8 @@ class StudySettingsPatch(BaseModel):
     theme: Literal["system", "light", "dark"] | None = None
     avatar_size: Literal["small", "medium", "large"] | None = None
     show_traditional: bool | None = None
+    ai_model: str | None = Field(None, max_length=60, pattern=r"^[a-z0-9.\-]+$")
+    ai_daily_limit: int | None = Field(None, ge=0, le=2000)
 
 
 class UserOut(BaseModel):
