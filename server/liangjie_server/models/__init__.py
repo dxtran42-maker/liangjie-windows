@@ -223,3 +223,20 @@ class PracticeAttempt(Base):
     value: Mapped[int] = mapped_column(default=0)
     expected: Mapped[int] = mapped_column(default=0)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
+
+
+class TestResult(Base):
+    """A checkpoint self-test result."""
+
+    __tablename__ = "test_results"
+    __test__ = False  # not a pytest class
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[int]
+    week: Mapped[int]
+    score: Mapped[int]  # automatic part, percent
+    self_passed: Mapped[bool] = mapped_column(default=False)
+    passed: Mapped[bool] = mapped_column(default=False)
+    details: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NAV, Sidebar, type ScreenId } from "./components/Sidebar";
+import { Sidebar, type ScreenId } from "./components/Sidebar";
 import { ServerStatusBanner } from "./components/ServerStatusBanner";
 import { useServerStatus } from "./hooks/useServerStatus";
 import { SessionProvider, useSession } from "./hooks/useSession";
@@ -8,12 +8,12 @@ import { LearnScreen } from "./screens/LearnScreen";
 import { ProgressScreen } from "./screens/ProgressScreen";
 import { PronounceScreen } from "./screens/PronounceScreen";
 import { SessionScreen } from "./screens/SessionScreen";
-import { PlaceholderScreen } from "./screens/PlaceholderScreen";
 import { ReadScreen } from "./screens/ReadScreen";
 import { ReviewScreen } from "./screens/ReviewScreen";
 import { WriteScreen } from "./screens/WriteScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { SignInScreen } from "./screens/SignInScreen";
+import { TestsScreen } from "./screens/TestsScreen";
 import { TodayScreen } from "./screens/TodayScreen";
 
 export default function App() {
@@ -28,7 +28,6 @@ function Shell() {
   const [screen, setScreen] = useState<ScreenId>("today");
   const { status, retry } = useServerStatus();
   const { state } = useSession();
-  const title = screen === "settings" ? "Settings" : screen === "session" ? "Session" : NAV.find((n) => n.id === screen)?.label ?? "";
 
   // Theme follows the learner's setting; "system" leaves it to Windows.
   const theme = state.status === "signedIn" ? state.user.settings.theme : "system";
@@ -72,14 +71,14 @@ function Shell() {
             <LearnScreen onReview={() => setScreen("review")} />
           ) : screen === "pronounce" ? (
             <PronounceScreen />
+          ) : screen === "tests" ? (
+            <TestsScreen />
           ) : screen === "read" ? (
             <ReadScreen />
           ) : screen === "write" ? (
             <WriteScreen />
-          ) : screen === "settings" ? (
-            <SettingsScreen />
           ) : (
-            <PlaceholderScreen title={title} />
+            <SettingsScreen />
           )}
         </div>
       </main>

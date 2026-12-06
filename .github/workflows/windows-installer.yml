@@ -1,0 +1,46 @@
+name: Windows installer
+
+# Builds LiangJie_<version>_x64-setup.exe on a Windows machine and attaches it to
+# the run. Start it from the Actions tab ("Run workflow"); it also runs when a
+# version tag such as v0.1.0 is pushed.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - name: Server environment
+        working-directory: server
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install -e ".[dev]"
+      - name: Server tests
+        working-directory: server
+        run: .venv\Scripts\python.exe -m pytest -q
+      - name: App dependencies
+        working-directory: app
+        run: npm ci
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/build-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiangJie-installer
+          path: app/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
