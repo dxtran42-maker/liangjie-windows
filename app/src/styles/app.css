@@ -491,3 +491,30 @@ button.deck-tile:hover { border-color: var(--cinnabar); }
 .example-py { color: var(--ink-soft); font-size: 0.9rem; }
 .example-en { font-size: 0.9rem; }
 .example-src { color: var(--ink-soft); font-size: 0.75rem; margin-top: 2px; }
+
+/* Talk with Lín lǎoshī */
+.talk { display: flex; flex-direction: column; gap: 12px; }
+.talk-tools { flex-wrap: wrap; }
+.talk-log { background: var(--paper-raised); border: 1px solid var(--ink-faint); border-radius: var(--radius); padding: 16px; min-height: 320px; max-height: 56vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.bubble-row { display: flex; flex-direction: column; align-items: flex-start; max-width: 78%; }
+.bubble-row[data-role="learner"] { align-self: flex-end; align-items: flex-end; }
+.bubble { background: var(--paper-sunken); border-radius: 14px 14px 14px 4px; padding: 10px 14px; }
+.bubble-row[data-role="learner"] .bubble { background: var(--cinnabar-wash); border-radius: 14px 14px 4px 14px; }
+.bubble p { margin: 0; }
+.bubble-zh { font-size: 1.2rem; display: flex; gap: 8px; align-items: center; }
+.bubble-py { color: var(--ink-soft); font-size: 0.9rem; }
+.bubble-en { font-size: 0.9rem; color: var(--ink-soft); }
+.correction { margin-top: 4px; font-size: 0.85rem; border-left: 3px solid var(--jade); padding: 4px 10px; background: var(--paper-raised); border-radius: 4px; max-width: 100%; }
+.talk-input { display: flex; gap: 12px; align-items: center; }
+.talk-form { flex: 1; }
+button.recording { animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.7; } }
+.talk-wait { align-self: flex-start; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.roleplay-lines { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.roleplay-lines li { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 10px; background: var(--paper-sunken); max-width: 78%; }
+.roleplay-lines li[data-role="learner"] { align-self: flex-end; background: var(--cinnabar-wash); }
+.roleplay-lines li[data-current="true"] { outline: 2px solid var(--ink-faint); }
+.field-inline { display: inline-flex; gap: 8px; align-items: center; }
+.story-form h2 { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { button.recording { animation: none; } }

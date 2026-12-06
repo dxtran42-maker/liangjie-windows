@@ -8,6 +8,8 @@ export interface Recording {
   samples: Float32Array;
   sampleRate: number;
   url: string;
+  /** The clip as recorded (for sending to the AI tutor). */
+  blob: Blob;
 }
 
 export type RecorderState = "idle" | "recording" | "processing" | "error";
@@ -45,7 +47,7 @@ export function useRecorder(maxSeconds = 2.5) {
       const audio = await context.decodeAudioData(await blob.arrayBuffer());
       await context.close();
       setState("idle");
-      return { samples: audio.getChannelData(0), sampleRate: audio.sampleRate, url: URL.createObjectURL(blob) };
+      return { samples: audio.getChannelData(0), sampleRate: audio.sampleRate, url: URL.createObjectURL(blob), blob };
     } catch {
       setState("error");
       setError("The recording could not be read. Try again.");

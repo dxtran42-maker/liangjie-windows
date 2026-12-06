@@ -14,6 +14,7 @@ import { WriteScreen } from "./screens/WriteScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { SignInScreen } from "./screens/SignInScreen";
 import { TestsScreen } from "./screens/TestsScreen";
+import { TalkScreen } from "./screens/TalkScreen";
 import { TodayScreen } from "./screens/TodayScreen";
 
 export default function App() {
@@ -71,6 +72,8 @@ function Shell() {
             <LearnScreen onReview={() => setScreen("review")} />
           ) : screen === "pronounce" ? (
             <PronounceScreen />
+          ) : screen === "talk" ? (
+            <TalkScreen />
           ) : screen === "tests" ? (
             <TestsScreen />
           ) : screen === "read" ? (

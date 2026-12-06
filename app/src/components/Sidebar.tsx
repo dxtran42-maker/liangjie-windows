@@ -1,6 +1,6 @@
 export type ScreenId =
   | "today" | "course" | "review" | "learn" | "pronounce"
-  | "write" | "read" | "tests" | "progress" | "settings" | "session";
+  | "write" | "read" | "tests" | "progress" | "settings" | "session" | "talk";
 
 interface NavEntry { id: ScreenId; label: string; hanzi: string }
 
@@ -11,6 +11,7 @@ export const NAV: NavEntry[] = [
   { id: "review", label: "Review", hanzi: "温" },
   { id: "learn", label: "Learn", hanzi: "学" },
   { id: "pronounce", label: "Pronounce", hanzi: "声" },
+  { id: "talk", label: "Talk", hanzi: "谈" },
   { id: "write", label: "Write", hanzi: "写" },
   { id: "read", label: "Read", hanzi: "读" },
   { id: "tests", label: "Tests", hanzi: "考" },
