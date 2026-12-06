@@ -1,7 +1,142 @@
 """ORM models. Tables arrive milestone by milestone (users and content in W1)."""
 
-from sqlalchemy.orm import DeclarativeBase
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
 
 
 class Base(DeclarativeBase):
-    pass
+    type_annotation_map = {dict[str, Any]: JSON, list[Any]: JSON}
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(120))
+    display_name: Mapped[str] = mapped_column(String(80))
+    # Study settings: current_level, daily_minutes, pace_weeks, start_date, theme, avatar_size.
+    settings: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Level(Base):
+    __tablename__ = "levels"
+
+    number: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60))
+    hsk: Mapped[str] = mapped_column(String(10))
+    cefr: Mapped[str] = mapped_column(String(20))
+    words: Mapped[int]
+    recognise: Mapped[int]
+    handwrite: Mapped[int]
+    weeks: Mapped[int]
+    daily_minutes: Mapped[int]
+    finish_line: Mapped[str] = mapped_column(Text)
+
+
+class RoutineBlock(Base):
+    __tablename__ = "routine_blocks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    level: Mapped[int] = mapped_column(ForeignKey("levels.number"), index=True)
+    position: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(20))
+    minutes: Mapped[int]
+    title: Mapped[str] = mapped_column(String(60))
+    detail: Mapped[str] = mapped_column(Text)
+
+
+class CourseWeek(Base):
+    __tablename__ = "course_weeks"
+    __table_args__ = (UniqueConstraint("level", "week"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    level: Mapped[int] = mapped_column(ForeignKey("levels.number"), index=True)
+    week: Mapped[int]
+    theme: Mapped[str] = mapped_column(String(120))
+    grammar: Mapped[str] = mapped_column(Text)
+    produce: Mapped[str] = mapped_column(Text)
+    checkpoint: Mapped[bool] = mapped_column(default=False)
+
+
+class Vocabulary(Base):
+    __tablename__ = "vocabulary"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    simplified: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    traditional: Mapped[str] = mapped_column(String(20))
+    pinyin: Mapped[str] = mapped_column(String(60))
+    tones: Mapped[list[Any]] = mapped_column(default=list)
+    meaning: Mapped[str] = mapped_column(Text)
+    pos: Mapped[str] = mapped_column(String(30), default="")
+    hsk_level: Mapped[str] = mapped_column(String(5), default="")
+    app_level: Mapped[int] = mapped_column(Integer, index=True)
+    intro_week: Mapped[int] = mapped_column(Integer, index=True)
+    source: Mapped[str] = mapped_column(String(20))
+    # Set once a tutor (or Viet) has checked the entry.
+    reviewed: Mapped[bool] = mapped_column(default=False)
+
+
+class GrammarPoint(Base):
+    __tablename__ = "grammar_points"
+    __table_args__ = (UniqueConstraint("level", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    level: Mapped[int] = mapped_column(ForeignKey("levels.number"), index=True)
+    number: Mapped[int]
+    pattern: Mapped[str] = mapped_column(String(80))
+    example: Mapped[str] = mapped_column(Text)
+    pinyin: Mapped[str] = mapped_column(Text)
+    meaning: Mapped[str] = mapped_column(Text)
+    week: Mapped[int]
+
+
+class Dialogue(Base):
+    __tablename__ = "dialogues"
+    __table_args__ = (UniqueConstraint("level", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    level: Mapped[int] = mapped_column(ForeignKey("levels.number"), index=True)
+    number: Mapped[int]
+    title: Mapped[str] = mapped_column(String(80))
+    week: Mapped[int]
+    # [{speaker, chinese, pinyin, english}]
+    lines: Mapped[list[Any]] = mapped_column(default=list)
+
+
+class Checkpoint(Base):
+    __tablename__ = "checkpoints"
+    __table_args__ = (UniqueConstraint("level", "week"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    level: Mapped[int] = mapped_column(ForeignKey("levels.number"), index=True)
+    week: Mapped[int]
+    task: Mapped[str] = mapped_column(Text)
+    pass_mark: Mapped[str] = mapped_column(Text)
+
+
+class Radical(Base):
+    __tablename__ = "radicals"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    radical: Mapped[str] = mapped_column(String(10))
+    name: Mapped[str] = mapped_column(String(30))
+    meaning: Mapped[str] = mapped_column(String(60))
+    examples: Mapped[str] = mapped_column(String(40))
+
+
+class ContentInfo(Base):
+    """Key/value notes about the imported content, such as its version."""
+
+    __tablename__ = "content_info"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)

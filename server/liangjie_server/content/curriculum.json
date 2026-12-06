@@ -1,0 +1,700 @@
+{
+ "levels": [
+  {
+   "number": 1,
+   "name": "Beginner",
+   "hsk": "1–2",
+   "cefr": "A1",
+   "words": 500,
+   "recognise": 371,
+   "handwrite": 100,
+   "weeks": 24,
+   "daily_minutes": 45,
+   "finish_line": "Introduce yourself, order food, ask prices and directions"
+  },
+  {
+   "number": 2,
+   "name": "Advanced beginner",
+   "hsk": "3",
+   "cefr": "A2",
+   "words": 1000,
+   "recognise": 655,
+   "handwrite": 250,
+   "weeks": 24,
+   "daily_minutes": 60,
+   "finish_line": "Talk about routines, plans and past events in short paragraphs"
+  },
+  {
+   "number": 3,
+   "name": "Intermediate",
+   "hsk": "4",
+   "cefr": "B1",
+   "words": 2000,
+   "recognise": 1096,
+   "handwrite": 400,
+   "weeks": 24,
+   "daily_minutes": 75,
+   "finish_line": "Discuss familiar topics and read simple articles"
+  },
+  {
+   "number": 4,
+   "name": "Advanced intermediate",
+   "hsk": "5–6",
+   "cefr": "B2 to C1",
+   "words": 5400,
+   "recognise": 1940,
+   "handwrite": 700,
+   "weeks": 48,
+   "daily_minutes": 90,
+   "finish_line": "Follow news and work meetings; write reports and opinions"
+  },
+  {
+   "number": 5,
+   "name": "Advanced",
+   "hsk": "7–9",
+   "cefr": "C2",
+   "words": 11000,
+   "recognise": 3088,
+   "handwrite": 1200,
+   "weeks": 72,
+   "daily_minutes": 90,
+   "finish_line": "Read literature and academic texts; interpret and translate"
+  }
+ ],
+ "routines": {
+  "1": [
+   {
+    "kind": "review",
+    "minutes": 10,
+    "title": "Review",
+    "detail": "Flashcards due today"
+   },
+   {
+    "kind": "new",
+    "minutes": 10,
+    "title": "New material",
+    "detail": "Learn 4 new words or one sentence pattern"
+   },
+   {
+    "kind": "listening",
+    "minutes": 10,
+    "title": "Listening",
+    "detail": "One short audio clip, played three times"
+   },
+   {
+    "kind": "speaking",
+    "minutes": 10,
+    "title": "Speaking",
+    "detail": "Read the week's dialogue aloud, then change one detail"
+   },
+   {
+    "kind": "writing",
+    "minutes": 5,
+    "title": "Writing",
+    "detail": "Weeks 1–4 trace; weeks 5–12 write 2 new characters; weeks 13–24 rewrite the ones you know"
+   }
+  ],
+  "2": [
+   {
+    "kind": "review",
+    "minutes": 10,
+    "title": "Review",
+    "detail": "Flashcards due today"
+   },
+   {
+    "kind": "new",
+    "minutes": 15,
+    "title": "New material",
+    "detail": "New words and the week's grammar point"
+   },
+   {
+    "kind": "listening",
+    "minutes": 15,
+    "title": "Listening",
+    "detail": "Short audio, three times, then shadow it"
+   },
+   {
+    "kind": "speaking",
+    "minutes": 10,
+    "title": "Speaking",
+    "detail": "Retell the dialogue in your own words"
+   },
+   {
+    "kind": "writing",
+    "minutes": 10,
+    "title": "Writing",
+    "detail": "Handwrite new characters and short sentences"
+   }
+  ],
+  "3": [
+   {
+    "kind": "review",
+    "minutes": 10,
+    "title": "Review",
+    "detail": "Flashcards due today"
+   },
+   {
+    "kind": "new",
+    "minutes": 15,
+    "title": "New material",
+    "detail": "New words and grammar"
+   },
+   {
+    "kind": "reading",
+    "minutes": 20,
+    "title": "Reading",
+    "detail": "A graded article"
+   },
+   {
+    "kind": "listening",
+    "minutes": 15,
+    "title": "Listening",
+    "detail": "Audio with shadowing"
+   },
+   {
+    "kind": "writing",
+    "minutes": 15,
+    "title": "Writing",
+    "detail": "A short paragraph"
+   }
+  ],
+  "4": [
+   {
+    "kind": "review",
+    "minutes": 10,
+    "title": "Review",
+    "detail": "Flashcards due today"
+   },
+   {
+    "kind": "new",
+    "minutes": 15,
+    "title": "New material",
+    "detail": "New words and structures"
+   },
+   {
+    "kind": "reading",
+    "minutes": 25,
+    "title": "Reading",
+    "detail": "News or work texts"
+   },
+   {
+    "kind": "listening",
+    "minutes": 25,
+    "title": "Listening",
+    "detail": "Podcasts and meetings"
+   },
+   {
+    "kind": "writing",
+    "minutes": 15,
+    "title": "Writing",
+    "detail": "Reports and opinions"
+   }
+  ],
+  "5": [
+   {
+    "kind": "review",
+    "minutes": 10,
+    "title": "Review",
+    "detail": "Flashcards due today"
+   },
+   {
+    "kind": "new",
+    "minutes": 15,
+    "title": "New material",
+    "detail": "New words and structures"
+   },
+   {
+    "kind": "reading",
+    "minutes": 25,
+    "title": "Reading",
+    "detail": "Literature and academic texts"
+   },
+   {
+    "kind": "listening",
+    "minutes": 25,
+    "title": "Listening",
+    "detail": "Lectures and broadcasts"
+   },
+   {
+    "kind": "writing",
+    "minutes": 15,
+    "title": "Writing",
+    "detail": "Essays, interpreting and translation"
+   }
+  ]
+ },
+ "weeks": {
+  "1": [
+   {
+    "week": 1,
+    "theme": "Pinyin initials and finals",
+    "grammar": "Sounds; tones 1–4",
+    "produce": "Read 20 pinyin syllables aloud",
+    "checkpoint": false
+   },
+   {
+    "week": 2,
+    "theme": "Tones and tone changes",
+    "grammar": "Third-tone change; 不 becomes bú",
+    "produce": "Record 10 tone pairs and compare with a native speaker",
+    "checkpoint": false
+   },
+   {
+    "week": 3,
+    "theme": "Greetings and names",
+    "grammar": "Patterns 1–2 (是, 叫)",
+    "produce": "Dialogue 1, with your own name",
+    "checkpoint": false
+   },
+   {
+    "week": 4,
+    "theme": "Numbers 1–100",
+    "grammar": "Pattern 3 (很 + adjective)",
+    "produce": "Week 4 self-test",
+    "checkpoint": true
+   },
+   {
+    "week": 5,
+    "theme": "People and family",
+    "grammar": "Pattern 5 (有 / 没有); start handwriting",
+    "produce": "Describe your family in 5 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 6,
+    "theme": "Time and dates",
+    "grammar": "Time words go before the verb",
+    "produce": "Say today's date and your wake-up time",
+    "checkpoint": false
+   },
+   {
+    "week": 7,
+    "theme": "Food and drink",
+    "grammar": "Pattern 6 (想 / 要) and pattern 4 (不)",
+    "produce": "Say what you want and don't want, 5 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 8,
+    "theme": "Ordering in a restaurant",
+    "grammar": "Pattern 7 (吗 questions)",
+    "produce": "Dialogue 2, swapping the food",
+    "checkpoint": false
+   },
+   {
+    "week": 9,
+    "theme": "Shopping and prices",
+    "grammar": "多少钱; numbers to 1,000",
+    "produce": "Ask the price of 5 items",
+    "checkpoint": false
+   },
+   {
+    "week": 10,
+    "theme": "Places in town",
+    "grammar": "Pattern 8 (在 + place)",
+    "produce": "Say where 5 places are",
+    "checkpoint": false
+   },
+   {
+    "week": 11,
+    "theme": "Directions and transport",
+    "grammar": "Pattern 9 (去); 左 / 右",
+    "produce": "Dialogue 3, asking the way",
+    "checkpoint": false
+   },
+   {
+    "week": 12,
+    "theme": "Review of weeks 1–11",
+    "grammar": "Patterns 1–9",
+    "produce": "Week 12 self-test; 100 characters handwritten",
+    "checkpoint": true
+   },
+   {
+    "week": 13,
+    "theme": "Daily routine",
+    "grammar": "Pattern 10 (了)",
+    "produce": "Describe yesterday in 5 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 14,
+    "theme": "Weather and seasons",
+    "grammar": "Question words 什么, 谁, 哪里, 几",
+    "produce": "Ask and answer 5 questions",
+    "checkpoint": false
+   },
+   {
+    "week": 15,
+    "theme": "Hobbies",
+    "grammar": "喜欢 + verb; 会",
+    "produce": "Talk about 3 hobbies",
+    "checkpoint": false
+   },
+   {
+    "week": 16,
+    "theme": "Health and the body",
+    "grammar": "能 and 可以",
+    "produce": "Say what hurts and what you cannot do",
+    "checkpoint": false
+   },
+   {
+    "week": 17,
+    "theme": "School and work",
+    "grammar": "的 for belonging",
+    "produce": "Describe your day at school or work",
+    "checkpoint": false
+   },
+   {
+    "week": 18,
+    "theme": "Phones and the internet",
+    "grammar": "和 and 也",
+    "produce": "Write 5 short text messages",
+    "checkpoint": false
+   },
+   {
+    "week": 19,
+    "theme": "Travel and hotels",
+    "grammar": "都; patterns 6 and 8 with new places",
+    "produce": "Book a room in a role-play",
+    "checkpoint": false
+   },
+   {
+    "week": 20,
+    "theme": "Festivals and invitations",
+    "grammar": "一起; 吧 for suggestions",
+    "produce": "Send an invitation as a voice message",
+    "checkpoint": false
+   },
+   {
+    "week": 21,
+    "theme": "Opinions and descriptions",
+    "grammar": "All patterns with new vocabulary",
+    "produce": "Give 5 opinions about food, places or people",
+    "checkpoint": false
+   },
+   {
+    "week": 22,
+    "theme": "Mock HSK 2 paper",
+    "grammar": "Listening and reading",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 23,
+    "theme": "Speaking and character review",
+    "grammar": "Rewrite your handwritten characters",
+    "produce": "Record a 5-minute conversation",
+    "checkpoint": false
+   },
+   {
+    "week": 24,
+    "theme": "Final self-test",
+    "grammar": "All patterns",
+    "produce": "Week 24 self-test",
+    "checkpoint": true
+   }
+  ]
+ },
+ "grammar": {
+  "1": [
+   {
+    "number": 1,
+    "pattern": "A 是 B",
+    "example": "我是老师。",
+    "pinyin": "Wǒ shì lǎoshī.",
+    "meaning": "I am a teacher.",
+    "week": 3
+   },
+   {
+    "number": 2,
+    "pattern": "我叫 + name",
+    "example": "我叫小明。",
+    "pinyin": "Wǒ jiào Xiǎo Míng.",
+    "meaning": "My name is Xiao Ming.",
+    "week": 3
+   },
+   {
+    "number": 3,
+    "pattern": "很 + adjective",
+    "example": "茶很好。",
+    "pinyin": "Chá hěn hǎo.",
+    "meaning": "The tea is good.",
+    "week": 4
+   },
+   {
+    "number": 4,
+    "pattern": "不 + verb",
+    "example": "我不喝咖啡。",
+    "pinyin": "Wǒ bù hē kāfēi.",
+    "meaning": "I don't drink coffee.",
+    "week": 7
+   },
+   {
+    "number": 5,
+    "pattern": "有 / 没有",
+    "example": "我有一个朋友。",
+    "pinyin": "Wǒ yǒu yí gè péngyou.",
+    "meaning": "I have a friend.",
+    "week": 5
+   },
+   {
+    "number": 6,
+    "pattern": "想 / 要 + verb",
+    "example": "我想吃面条。",
+    "pinyin": "Wǒ xiǎng chī miàntiáo.",
+    "meaning": "I would like to eat noodles.",
+    "week": 7
+   },
+   {
+    "number": 7,
+    "pattern": "Question with 吗",
+    "example": "你喝茶吗？",
+    "pinyin": "Nǐ hē chá ma?",
+    "meaning": "Do you drink tea?",
+    "week": 8
+   },
+   {
+    "number": 8,
+    "pattern": "在 + place + verb",
+    "example": "我在学校学中文。",
+    "pinyin": "Wǒ zài xuéxiào xué Zhōngwén.",
+    "meaning": "I study Chinese at school.",
+    "week": 10
+   },
+   {
+    "number": 9,
+    "pattern": "去 + place",
+    "example": "我们去商店。",
+    "pinyin": "Wǒmen qù shāngdiàn.",
+    "meaning": "We are going to the shop.",
+    "week": 11
+   },
+   {
+    "number": 10,
+    "pattern": "了 for completed action",
+    "example": "我买了茶。",
+    "pinyin": "Wǒ mǎi le chá.",
+    "meaning": "I bought tea.",
+    "week": 13
+   }
+  ]
+ },
+ "dialogues": {
+  "1": [
+   {
+    "number": 1,
+    "title": "Meeting someone",
+    "week": 3,
+    "lines": [
+     {
+      "speaker": "A",
+      "chinese": "你好！我叫李明。你叫什么名字？",
+      "pinyin": "Nǐ hǎo! Wǒ jiào Lǐ Míng. Nǐ jiào shénme míngzi?",
+      "english": "Hello! I'm Li Ming. What's your name?"
+     },
+     {
+      "speaker": "B",
+      "chinese": "我叫王芳。我是学生。你呢？",
+      "pinyin": "Wǒ jiào Wáng Fāng. Wǒ shì xuésheng. Nǐ ne?",
+      "english": "I'm Wang Fang. I'm a student. And you?"
+     },
+     {
+      "speaker": "A",
+      "chinese": "我是老师。很高兴认识你。",
+      "pinyin": "Wǒ shì lǎoshī. Hěn gāoxìng rènshi nǐ.",
+      "english": "I'm a teacher. Pleased to meet you."
+     },
+     {
+      "speaker": "B",
+      "chinese": "我也很高兴认识你。再见！",
+      "pinyin": "Wǒ yě hěn gāoxìng rènshi nǐ. Zàijiàn!",
+      "english": "Pleased to meet you too. Goodbye!"
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "title": "At a restaurant",
+    "week": 8,
+    "lines": [
+     {
+      "speaker": "Waiter",
+      "chinese": "你想吃什么？",
+      "pinyin": "Nǐ xiǎng chī shénme?",
+      "english": "What would you like to eat?"
+     },
+     {
+      "speaker": "You",
+      "chinese": "我想吃面条。有茶吗？",
+      "pinyin": "Wǒ xiǎng chī miàntiáo. Yǒu chá ma?",
+      "english": "I'd like noodles. Do you have tea?"
+     },
+     {
+      "speaker": "Waiter",
+      "chinese": "有。你要大的还是小的？",
+      "pinyin": "Yǒu. Nǐ yào dà de háishi xiǎo de?",
+      "english": "Yes. Large or small?"
+     },
+     {
+      "speaker": "You",
+      "chinese": "小的。多少钱？",
+      "pinyin": "Xiǎo de. Duōshao qián?",
+      "english": "Small. How much?"
+     },
+     {
+      "speaker": "Waiter",
+      "chinese": "三十块。",
+      "pinyin": "Sānshí kuài.",
+      "english": "Thirty yuan."
+     },
+     {
+      "speaker": "You",
+      "chinese": "谢谢！",
+      "pinyin": "Xièxie!",
+      "english": "Thank you!"
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "title": "Asking the way",
+    "week": 11,
+    "lines": [
+     {
+      "speaker": "You",
+      "chinese": "请问，医院在哪里？",
+      "pinyin": "Qǐngwèn, yīyuàn zài nǎlǐ?",
+      "english": "Excuse me, where is the hospital?"
+     },
+     {
+      "speaker": "Local",
+      "chinese": "你往前走，然后往左拐。",
+      "pinyin": "Nǐ wǎng qián zǒu, ránhòu wǎng zuǒ guǎi.",
+      "english": "Go straight ahead, then turn left."
+     },
+     {
+      "speaker": "You",
+      "chinese": "远吗？",
+      "pinyin": "Yuǎn ma?",
+      "english": "Is it far?"
+     },
+     {
+      "speaker": "Local",
+      "chinese": "不远，走五分钟就到了。",
+      "pinyin": "Bù yuǎn, zǒu wǔ fēnzhōng jiù dào le.",
+      "english": "Not far, five minutes' walk."
+     },
+     {
+      "speaker": "You",
+      "chinese": "谢谢你！",
+      "pinyin": "Xièxie nǐ!",
+      "english": "Thank you!"
+     }
+    ]
+   }
+  ]
+ },
+ "checkpoints": {
+  "1": [
+   {
+    "week": 4,
+    "task": "Read 20 unseen pinyin words aloud, then record and play back a 6-sentence self-introduction",
+    "pass_mark": "Tones right in at least 16 of 20 words; a tutor or app confirms the recording is clear"
+   },
+   {
+    "week": 12,
+    "task": "Order a meal and ask the price in a role-play; write 10 sentences using patterns 1–10",
+    "pass_mark": "No more than 3 errors in the 10 sentences; role-play finishes without switching to English"
+   },
+   {
+    "week": 24,
+    "task": "A 5-minute conversation with a tutor on family, work, food and plans; read a 60-word beginner text",
+    "pass_mark": "You answer 8 of 10 questions without help; you understand about 80% of the text"
+   }
+  ]
+ },
+ "weekly_checklist": {
+  "1": [
+   "Five or six study days done, 45 minutes each",
+   "All due flashcards cleared",
+   "This week's dialogue read aloud three times",
+   "One recording of yourself, compared with a native speaker",
+   "24 new words learned, plus about 12 new handwritten characters in weeks 5–12",
+   "One short conversation or voice message with a tutor or language partner"
+  ]
+ },
+ "radicals": [
+  {
+   "radical": "人 / 亻",
+   "name": "person",
+   "meaning": "people",
+   "examples": "你 他 们"
+  },
+  {
+   "radical": "女",
+   "name": "woman",
+   "meaning": "female",
+   "examples": "她 好 妈"
+  },
+  {
+   "radical": "口",
+   "name": "mouth",
+   "meaning": "speaking, eating",
+   "examples": "吃 喝 叫"
+  },
+  {
+   "radical": "讠",
+   "name": "speech",
+   "meaning": "language",
+   "examples": "说 请 谢"
+  },
+  {
+   "radical": "氵",
+   "name": "water",
+   "meaning": "liquid",
+   "examples": "河 汉 汤"
+  },
+  {
+   "radical": "木",
+   "name": "tree",
+   "meaning": "wood, plants",
+   "examples": "林 校"
+  },
+  {
+   "radical": "日",
+   "name": "sun",
+   "meaning": "day, time",
+   "examples": "明 星 昨"
+  },
+  {
+   "radical": "心",
+   "name": "heart",
+   "meaning": "feeling",
+   "examples": "想 您"
+  },
+  {
+   "radical": "手 / 扌",
+   "name": "hand",
+   "meaning": "action",
+   "examples": "打 找"
+  },
+  {
+   "radical": "饣",
+   "name": "food",
+   "meaning": "eating",
+   "examples": "饭 饱"
+  },
+  {
+   "radical": "门",
+   "name": "gate",
+   "meaning": "doors, openings",
+   "examples": "问 间"
+  },
+  {
+   "radical": "辶",
+   "name": "walk",
+   "meaning": "movement",
+   "examples": "这 过"
+  }
+ ]
+}

@@ -8,9 +8,14 @@ handwriting, reading and self-tests. Personal use only.
 - **server/**: the local API server (Python FastAPI + SQLite)
 - **scripts/**: one-click setup, run and test scripts for Windows
 
-Status: **W0 Foundations**. The window, sidebar, design tokens, a Today screen
-layout preview, the central API client and a server health check are in place.
-Learning features arrive milestone by milestone (W1 to W6).
+Status: **W1 Accounts and content**. On first start you create a profile
+(username and password); after that the app signs you in, and "Keep me signed
+in" skips the password for 30 days at a time. Settings holds your name, level,
+course start date, minutes a day, pace, look and tutor size. The server holds
+the full HSK 3.0 word list (10,947 words with English glosses) and the Level 1
+course from the study plan: 24 weeks, the daily routine, 10 sentence patterns,
+3 dialogues, 3 checkpoints and 12 radicals. Today shows your current week, its
+grammar and its 24 new words. Later milestones (W2 to W6) add the study tools.
 
 ## One-time setup (Windows 10 or 11)
 
@@ -40,7 +45,21 @@ This starts the server in a minimised window and opens LiangJie. The first
 start compiles the desktop shell and takes several minutes; later starts are
 quick. The banner at the top turns green when the app can reach the server.
 
-Your data lives in `%LOCALAPPDATA%\LiangJie\liangjie.db`.
+Your data lives in `%LOCALAPPDATA%\LiangJie\`: `liangjie.db` holds your profile
+and progress, and `signing.key` signs your sign-ins (delete it to sign out
+everywhere).
+
+## Course content
+
+The bundled content lives in `server/liangjie_server/content/` and loads into the
+database at start-up whenever it changes. Words a tutor has marked as reviewed
+keep their checked wording. Sources and licences are in `content/SOURCES.md`.
+To rebuild it (developers only):
+
+```powershell
+python scripts\build_content.py --hsk hsk30.csv --cedict cedict.json
+python scripts\curriculum_source.py
+```
 
 ## Run the tests
 

@@ -1,12 +1,10 @@
 """Database engine, sessions and migrations (SQLite through SQLAlchemy)."""
 
-from collections.abc import Iterator
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, create_engine, event, text
-from sqlalchemy.orm import Session, sessionmaker
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
 
@@ -41,11 +39,3 @@ def database_ok(engine: Engine) -> bool:
         return True
     except Exception:  # noqa: BLE001 - any failure means "not ok" for the health check
         return False
-
-
-def session_dependency(factory: sessionmaker[Session]):  # type: ignore[no-untyped-def]
-    def get_session() -> Iterator[Session]:
-        with factory() as session:
-            yield session
-
-    return get_session
