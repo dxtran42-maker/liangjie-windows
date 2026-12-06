@@ -23,7 +23,8 @@ export function HanziCanvas({ character, mode, size = 360, onStroke, onComplete,
   mode: WriteMode;
   size?: number;
   onStroke?: (event: StrokeEvent) => void;
-  onComplete?: (totalMistakes: number) => void;
+  /** totalMistakes, and the accepted strokes as drawn (points in the 0-1024 character space) for server scoring. */
+  onComplete?: (totalMistakes: number, strokes: [number, number][][]) => void;
   resetKey?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -59,6 +60,7 @@ export function HanziCanvas({ character, mode, size = 360, onStroke, onComplete,
     });
 
     let total = 0;
+    const drawn: [number, number][][] = [];
     void writer.getCharacterData().then((data) => {
       total = data.strokes.length;
       if (mode === "watch") {
@@ -68,11 +70,13 @@ export function HanziCanvas({ character, mode, size = 360, onStroke, onComplete,
           leniency: 1.3, // mouse strokes wobble; order and direction matter most
           showHintAfterMisses: 2,
           acceptBackwardsStrokes: false,
-          onCorrectStroke: (s) =>
-            callbacks.current.onStroke?.({ strokeNum: s.strokeNum, totalStrokes: total, mistakes: s.mistakesOnStroke, correct: true }),
+          onCorrectStroke: (s) => {
+            drawn[s.strokeNum] = s.drawnPath.points.map((p) => [Math.round(p.x), Math.round(p.y)] as [number, number]);
+            callbacks.current.onStroke?.({ strokeNum: s.strokeNum, totalStrokes: total, mistakes: s.mistakesOnStroke, correct: true });
+          },
           onMistake: (s) =>
             callbacks.current.onStroke?.({ strokeNum: s.strokeNum, totalStrokes: total, mistakes: s.mistakesOnStroke, correct: false }),
-          onComplete: (summary) => callbacks.current.onComplete?.(summary.totalMistakes),
+          onComplete: (summary) => callbacks.current.onComplete?.(summary.totalMistakes, Array.from(drawn, (d) => d ?? [])),
         });
       }
     });

@@ -6,7 +6,7 @@ import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
 import { currentWeek, getLevel, getWeek } from "../services/curriculumService";
-import { getWritingSummary, recordAttempt } from "../services/practiceService";
+import { getWritingSummary, recordAttempt, scoreWriting, type WritingScore } from "../services/practiceService";
 
 const MODES: { id: WriteMode; label: string }[] = [
   { id: "watch", label: "Watch" },
@@ -32,6 +32,7 @@ export function WriteScreen() {
   const [finished, setFinished] = useState<number | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const [saved, setSaved] = useState(0);
+  const [shape, setShape] = useState<WritingScore | null>(null);
   const summary = useApi(() => getWritingSummary(), [saved]);
 
   const characters = useMemo(() => {
@@ -58,6 +59,7 @@ export function WriteScreen() {
   function restart() {
     setStroke(null);
     setFinished(null);
+    setShape(null);
     setResetKey((k) => k + 1);
   }
 
@@ -89,11 +91,20 @@ export function WriteScreen() {
       <div className="write-layout">
         <div className="write-pad">
           <HanziCanvas character={character} mode={mode} size={400} resetKey={resetKey}
-            onStroke={setStroke} onComplete={(mistakes) => {
+            onStroke={setStroke} onComplete={(mistakes, strokes) => {
               setFinished(mistakes);
-              recordAttempt({ kind: "writing", item: character, mode, value: mistakes, correct: mistakes <= 2 })
-                .then(() => setSaved((n) => n + 1), () => undefined);
+              setShape(null);
+              const saving = mode === "watch"
+                ? recordAttempt({ kind: "writing", item: character, mode, value: mistakes, correct: mistakes <= 2 })
+                : scoreWriting(character, mode, mistakes, strokes).then((result) => setShape(result));
+              saving.then(() => setSaved((n) => n + 1), () => undefined);
             }} />
+          {shape && (
+            <p className="shape-score" role="status">
+              Shape score <strong>{shape.score}</strong>/100
+              {shape.strokes.some((s) => s.score < 70) && ` · neater next time: stroke ${shape.strokes.filter((s) => s.score < 70).map((s) => s.stroke).join(", ")}`}
+            </p>
+          )}
           <div className="row-gap">
             <button type="button" className="secondary" onClick={restart}>Start again</button>
             <SpeakButton text={info?.word ?? character} />

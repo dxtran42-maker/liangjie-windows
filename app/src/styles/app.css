@@ -518,3 +518,4 @@ button.recording { animation: pulse 1s ease-in-out infinite alternate; }
 .field-inline { display: inline-flex; gap: 8px; align-items: center; }
 .story-form h2 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { button.recording { animation: none; } }
+.shape-score { margin: 8px 0 0; font-size: 0.95rem; }

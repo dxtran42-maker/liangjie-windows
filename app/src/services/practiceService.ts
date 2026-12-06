@@ -18,7 +18,10 @@ const writingSummarySchema = z.object({
   characters_practised: z.number().int(),
   characters_from_memory: z.number().int(),
   target: z.number().int(),
-  characters: z.array(z.object({ character: z.string(), attempts: z.number().int(), best_mistakes: z.number().int(), from_memory: z.boolean() })),
+  characters: z.array(z.object({
+    character: z.string(), attempts: z.number().int(), best_mistakes: z.number().int(), from_memory: z.boolean(),
+    best_score: z.number().int().nullable().default(null),
+  })),
 });
 const drillSchema = z.object({
   id: z.string(),
@@ -56,3 +59,15 @@ export const getToneStats = () => apiRequest("/practice/tones/summary", { schema
 export function isCorrectOrder(answer: string[], pieces: string[]): boolean {
   return answer.join("") === pieces.join("");
 }
+
+const writingScoreSchema = z.object({
+  attempt_id: z.number().int(),
+  score: z.number().int(),
+  strokes: z.array(z.object({ stroke: z.number().int(), distance: z.number().nullable(), score: z.number().int() })),
+  from_memory: z.boolean(),
+});
+export type WritingScore = z.output<typeof writingScoreSchema>;
+
+/** The server scores the drawn strokes against the character's stroke skeletons and records the attempt. */
+export const scoreWriting = (character: string, mode: "trace" | "memory", mistakes: number, strokes: [number, number][][]) =>
+  apiRequest("/practice/writing/score", { method: "POST", body: { character, mode, mistakes, strokes }, schema: writingScoreSchema });
