@@ -60,6 +60,7 @@ def test_examples_are_generated_once_and_kept(auth_client):
     ]}]
     fake = FakeGemini(reply=reply)
     auth_client.app.state.gemini = fake
+    _without_bundled(auth_client, "吃")
     none = auth_client.post("/v1/examples", json={"words": ["吃"], "generate": True}).json()
     assert none["examples"]["吃"] == [] and "Gemini key" in none["note"]
     auth_client.put("/v1/ai/key", json={"key": KEY})
@@ -71,7 +72,15 @@ def test_examples_are_generated_once_and_kept(auth_client):
     assert again["examples"]["吃"][0]["id"] == example["id"] and len(fake.calls) == 1
 
 
+def _without_bundled(client, *words):
+    """The bundled Tatoeba sentences cover most words; these tests need a word without any."""
+    with client.app.state.session_factory() as session:
+        session.query(WordExample).filter(WordExample.word.in_(words)).delete()
+        session.commit()
+
+
 def test_bundled_examples_are_returned_without_ai(auth_client):
+    _without_bundled(auth_client, "茶", "水")
     with auth_client.app.state.session_factory() as session:
         session.add(WordExample(word="茶", chinese="我喝茶。", pinyin="wǒ hē chá.", english="I drink tea.", source="tatoeba"))
         session.commit()
