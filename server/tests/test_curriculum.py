@@ -77,3 +77,33 @@ def test_reimport_keeps_reviewed_words_and_ids(client):
 def test_import_is_skipped_when_content_is_unchanged(client):
     with client.app.state.session_factory() as session:
         assert import_content(session) is False
+
+
+def test_every_level_has_its_calendar(auth_client):
+    expected = {1: (24, [4, 12, 24]), 2: (24, [12, 24]), 3: (24, [12, 24]), 4: (48, [12, 24, 36, 48]), 5: (72, [12, 24, 36, 48, 60, 72])}
+    for number, (weeks, checkpoints) in expected.items():
+        detail = auth_client.get(f"/v1/curriculum/levels/{number}").json()
+        assert [w["week"] for w in detail["weeks"]] == list(range(1, weeks + 1))
+        assert [c["week"] for c in detail["checkpoints"]] == checkpoints
+        assert [w["week"] for w in detail["weeks"] if w["checkpoint"]] == checkpoints
+        assert sum(b["minutes"] for b in detail["routine"]) == detail["level"]["daily_minutes"]
+        assert len(detail["grammar"]) > 0 and len(detail["weekly_checklist"]) == 6
+        assert all(g["week"] <= weeks for g in detail["grammar"])
+
+
+def test_level_two_teaches_bi_and_ba_in_their_weeks(auth_client):
+    detail = auth_client.get("/v1/curriculum/levels/2").json()
+    assert [b["minutes"] for b in detail["routine"]] == [10, 15, 15, 10, 10]
+    assert detail["dialogues"][0]["title"] == "Weekend plans" and detail["dialogues"][0]["week"] == 16
+    week14 = auth_client.get("/v1/curriculum/levels/2/weeks/14").json()
+    assert "把" in {w["simplified"] for w in week14["words"]}
+    assert [g["pattern"] for g in week14["grammar"]] == ["把 sentence"]
+
+
+def test_new_words_skip_review_weeks(auth_client):
+    # Level 4 is two courses: weeks 21-24 and 45-48 are review weeks with no new words.
+    for level, review in ((4, [21, 22, 23, 24, 45, 46, 47, 48]), (5, [21, 24, 45, 48, 69, 72])):
+        for week in review:
+            assert auth_client.get(f"/v1/curriculum/levels/{level}/weeks/{week}").json()["words"] == []
+    idioms = {w["simplified"] for w in auth_client.get("/v1/curriculum/levels/4/weeks/43").json()["words"]}
+    assert {"一举两得", "半途而废", "事半功倍", "自相矛盾", "亡羊补牢"} <= idioms

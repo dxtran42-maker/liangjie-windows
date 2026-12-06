@@ -99,31 +99,31 @@
     "kind": "review",
     "minutes": 10,
     "title": "Review",
-    "detail": "Flashcards due today"
+    "detail": "Flashcards due today, including sentence cards"
    },
    {
     "kind": "new",
     "minutes": 15,
     "title": "New material",
-    "detail": "New words and the week's grammar point"
+    "detail": "4 new words (about 25 a week) plus the week's grammar point"
    },
    {
     "kind": "listening",
     "minutes": 15,
     "title": "Listening",
-    "detail": "Short audio, three times, then shadow it"
+    "detail": "A graded clip, three passes: gist, details, shadowing"
    },
    {
     "kind": "speaking",
     "minutes": 10,
     "title": "Speaking",
-    "detail": "Retell the dialogue in your own words"
+    "detail": "Retell yesterday's clip in your own words, recording yourself"
    },
    {
     "kind": "writing",
     "minutes": 10,
-    "title": "Writing",
-    "detail": "Handwrite new characters and short sentences"
+    "title": "Reading and writing",
+    "detail": "A 150–300 character text, then write 5 sentences about it"
    }
   ],
   "3": [
@@ -131,31 +131,31 @@
     "kind": "review",
     "minutes": 10,
     "title": "Review",
-    "detail": "Flashcards due today"
+    "detail": "Flashcards due today, words shown inside sentences"
    },
    {
     "kind": "new",
     "minutes": 15,
     "title": "New material",
-    "detail": "New words and grammar"
-   },
-   {
-    "kind": "reading",
-    "minutes": 20,
-    "title": "Reading",
-    "detail": "A graded article"
+    "detail": "8 new words with example sentences (about 50 a week), or one grammar point"
    },
    {
     "kind": "listening",
-    "minutes": 15,
+    "minutes": 20,
     "title": "Listening",
-    "detail": "Audio with shadowing"
+    "detail": "Slow news, a learners' podcast or a TV scene, then check the transcript"
+   },
+   {
+    "kind": "reading",
+    "minutes": 15,
+    "title": "Reading",
+    "detail": "A 300–600 character article or graded reader chapter"
    },
    {
     "kind": "writing",
     "minutes": 15,
-    "title": "Writing",
-    "detail": "A short paragraph"
+    "title": "Speaking and writing",
+    "detail": "Summarise the reading in 5 spoken sentences; once a week write a 120-character note"
    }
   ],
   "4": [
@@ -163,31 +163,31 @@
     "kind": "review",
     "minutes": 10,
     "title": "Review",
-    "detail": "Flashcards due today"
+    "detail": "Flashcards due today, with collocations and idioms"
    },
    {
     "kind": "new",
     "minutes": 15,
     "title": "New material",
-    "detail": "New words and structures"
-   },
-   {
-    "kind": "reading",
-    "minutes": 25,
-    "title": "Reading",
-    "detail": "News or work texts"
+    "detail": "13 to 15 new words a day, plus 5 four-character idioms a week"
    },
    {
     "kind": "listening",
     "minutes": 25,
     "title": "Listening",
-    "detail": "Podcasts and meetings"
+    "detail": "News, interviews or a drama episode at normal speed, replaying hard parts"
+   },
+   {
+    "kind": "reading",
+    "minutes": 25,
+    "title": "Reading",
+    "detail": "An authentic 800–1,500 character article; card the words you don't know"
    },
    {
     "kind": "writing",
     "minutes": 15,
-    "title": "Writing",
-    "detail": "Reports and opinions"
+    "title": "Speaking and writing",
+    "detail": "A 2-minute opinion aloud; once a week a 300-character essay"
    }
   ],
   "5": [
@@ -195,31 +195,31 @@
     "kind": "review",
     "minutes": 10,
     "title": "Review",
-    "detail": "Flashcards due today"
-   },
-   {
-    "kind": "new",
-    "minutes": 15,
-    "title": "New material",
-    "detail": "New words and structures"
+    "detail": "Cards for rare words, set phrases and literary idioms"
    },
    {
     "kind": "reading",
     "minutes": 25,
     "title": "Reading",
-    "detail": "Literature and academic texts"
+    "detail": "Newspaper commentary, long-form essays, fiction or your own field"
    },
    {
     "kind": "listening",
-    "minutes": 25,
+    "minutes": 20,
     "title": "Listening",
-    "detail": "Lectures and broadcasts"
+    "detail": "Lectures, debates, full-speed podcasts and films without subtitles"
    },
    {
     "kind": "writing",
-    "minutes": 15,
+    "minutes": 20,
     "title": "Writing",
-    "detail": "Essays, interpreting and translation"
+    "detail": "Rewrite a paragraph in another register, or draft an essay of 600+ characters"
+   },
+   {
+    "kind": "speaking",
+    "minutes": 15,
+    "title": "Speaking and translation",
+    "detail": "Present a view aloud for 3 minutes, or translate a paragraph both ways"
    }
   ]
  },
@@ -393,6 +393,1190 @@
     "produce": "Week 24 self-test",
     "checkpoint": true
    }
+  ],
+  "2": [
+   {
+    "week": 1,
+    "theme": "Bridge: gaps from Level 1",
+    "grammar": "Revise the ten Level 1 patterns",
+    "produce": "Take an HSK 2 practice paper and list gaps",
+    "checkpoint": false
+   },
+   {
+    "week": 2,
+    "theme": "Home and neighbours",
+    "grammar": "的 for belonging; measure words",
+    "produce": "Describe your home in 6 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 3,
+    "theme": "Comparing things",
+    "grammar": "Point 1 (比)",
+    "produce": "5 comparisons between two cities",
+    "checkpoint": false
+   },
+   {
+    "week": 4,
+    "theme": "Shopping and bargaining",
+    "grammar": "太…了; 一点儿",
+    "produce": "A bargaining dialogue",
+    "checkpoint": false
+   },
+   {
+    "week": 5,
+    "theme": "Experiences",
+    "grammar": "Point 3 (过)",
+    "produce": "Tell a partner three places you have been",
+    "checkpoint": false
+   },
+   {
+    "week": 6,
+    "theme": "Actions in progress",
+    "grammar": "Point 4 (正在)",
+    "produce": "Say what five people are doing",
+    "checkpoint": false
+   },
+   {
+    "week": 7,
+    "theme": "How well you do things",
+    "grammar": "Point 5 (得)",
+    "produce": "Talk about a skill you have",
+    "checkpoint": false
+   },
+   {
+    "week": 8,
+    "theme": "Health and the doctor",
+    "grammar": "Point 6 (resultative complements)",
+    "produce": "A doctor's-visit dialogue",
+    "checkpoint": false
+   },
+   {
+    "week": 9,
+    "theme": "Reasons",
+    "grammar": "Point 7 (因为…所以…)",
+    "produce": "Explain three decisions you made",
+    "checkpoint": false
+   },
+   {
+    "week": 10,
+    "theme": "Review and speaking practice",
+    "grammar": "Points 1–7",
+    "produce": "Record a 3-minute talk about your week",
+    "checkpoint": false
+   },
+   {
+    "week": 11,
+    "theme": "Contrasts",
+    "grammar": "Point 8 (虽然…但是…)",
+    "produce": "Pros and cons of a place you know",
+    "checkpoint": false
+   },
+   {
+    "week": 12,
+    "theme": "Conditions",
+    "grammar": "Point 9 (如果…就…)",
+    "produce": "Mid-course test: HSK 3 listening, plus a 5-minute conversation",
+    "checkpoint": true
+   },
+   {
+    "week": 13,
+    "theme": "Plans and events",
+    "grammar": "Point 10 (要…了)",
+    "produce": "Talk about three upcoming events",
+    "checkpoint": false
+   },
+   {
+    "week": 14,
+    "theme": "Travel and transport",
+    "grammar": "Point 2 (把)",
+    "produce": "Buy a ticket in a role-play",
+    "checkpoint": false
+   },
+   {
+    "week": 15,
+    "theme": "Work and study",
+    "grammar": "把 with more verbs",
+    "produce": "Describe your working day",
+    "checkpoint": false
+   },
+   {
+    "week": 16,
+    "theme": "Weekend plans",
+    "grammar": "打算 and 想 + verb",
+    "produce": "The weekend-plans dialogue, then your own version",
+    "checkpoint": false
+   },
+   {
+    "week": 17,
+    "theme": "City life and directions",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Give directions across a map",
+    "checkpoint": false
+   },
+   {
+    "week": 18,
+    "theme": "Entertainment",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Recommend a film or show in 6 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 19,
+    "theme": "Describing people",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Describe a friend in 8 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 20,
+    "theme": "Telling a story in order",
+    "grammar": "先…然后…",
+    "produce": "Tell a past event in 10 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 21,
+    "theme": "Review of all ten points",
+    "grammar": "Points 1–10",
+    "produce": "Write 10 sentences, one per point",
+    "checkpoint": false
+   },
+   {
+    "week": 22,
+    "theme": "Mock HSK 3 paper",
+    "grammar": "Listening, reading, writing",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 23,
+    "theme": "HSK 3 speaking practice",
+    "grammar": "Speaking test format",
+    "produce": "Record answers to 5 practice questions",
+    "checkpoint": false
+   },
+   {
+    "week": 24,
+    "theme": "Final self-test",
+    "grammar": "All points",
+    "produce": "The Level 2 self-test",
+    "checkpoint": true
+   }
+  ],
+  "3": [
+   {
+    "week": 1,
+    "theme": "Bridge: gaps from Level 2",
+    "grammar": "Revise the ten Level 2 points",
+    "produce": "Take an HSK 3 practice paper and list gaps",
+    "checkpoint": false
+   },
+   {
+    "week": 2,
+    "theme": "Describing change",
+    "grammar": "Point 2 (越来越)",
+    "produce": "Describe how your city has changed",
+    "checkpoint": false
+   },
+   {
+    "week": 3,
+    "theme": "Things that happen to you",
+    "grammar": "Point 1 (被)",
+    "produce": "5 passive sentences about daily events",
+    "checkpoint": false
+   },
+   {
+    "week": 4,
+    "theme": "Adding information",
+    "grammar": "Point 3 (除了…以外)",
+    "produce": "Talk about hobbies beyond the usual",
+    "checkpoint": false
+   },
+   {
+    "week": 5,
+    "theme": "Emphasis",
+    "grammar": "Point 5 (连…都)",
+    "produce": "Describe a bad day with emphasis",
+    "checkpoint": false
+   },
+   {
+    "week": 6,
+    "theme": "Details of past events",
+    "grammar": "Point 6 (是…的)",
+    "produce": "Ask someone how, when and where they did something",
+    "checkpoint": false
+   },
+   {
+    "week": 7,
+    "theme": "Sequence and speed",
+    "grammar": "Point 7 (一…就)",
+    "produce": "Describe your morning routine",
+    "checkpoint": false
+   },
+   {
+    "week": 8,
+    "theme": "Comparing products",
+    "grammar": "Point 4 (不但…而且)",
+    "produce": "Compare two phones or two shops",
+    "checkpoint": false
+   },
+   {
+    "week": 9,
+    "theme": "Giving advice",
+    "grammar": "Point 8 (即使…也)",
+    "produce": "Advise a friend in 6 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 10,
+    "theme": "Review and speaking",
+    "grammar": "Points 1–8",
+    "produce": "Record a 3-minute talk on a familiar topic",
+    "checkpoint": false
+   },
+   {
+    "week": 11,
+    "theme": "Opinions",
+    "grammar": "Point 9 (对…来说)",
+    "produce": "Give your view on a news item",
+    "checkpoint": false
+   },
+   {
+    "week": 12,
+    "theme": "Describing two qualities",
+    "grammar": "Point 10 (既…又)",
+    "produce": "Mid-course test: HSK 4 reading, plus a 10-minute conversation",
+    "checkpoint": true
+   },
+   {
+    "week": 13,
+    "theme": "Reading short articles",
+    "grammar": "Skimming for the main idea",
+    "produce": "Summarise a 400-character article",
+    "checkpoint": false
+   },
+   {
+    "week": 14,
+    "theme": "Work and careers",
+    "grammar": "Polite and formal wording",
+    "produce": "Write a 120-character email",
+    "checkpoint": false
+   },
+   {
+    "week": 15,
+    "theme": "Technology and daily life",
+    "grammar": "Linking sentences",
+    "produce": "Argue for or against one technology",
+    "checkpoint": false
+   },
+   {
+    "week": 16,
+    "theme": "Environment and health",
+    "grammar": "Linking sentences",
+    "produce": "Give a 2-minute talk",
+    "checkpoint": false
+   },
+   {
+    "week": 17,
+    "theme": "Education and study",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Describe your own study method",
+    "checkpoint": false
+   },
+   {
+    "week": 18,
+    "theme": "Culture and festivals",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Explain a festival to a visitor",
+    "checkpoint": false
+   },
+   {
+    "week": 19,
+    "theme": "Travel and cities",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Plan a trip in 8 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 20,
+    "theme": "Money and shopping",
+    "grammar": "Revise points 1–10 in new topics",
+    "produce": "Compare two ways of paying",
+    "checkpoint": false
+   },
+   {
+    "week": 21,
+    "theme": "Review of all ten points",
+    "grammar": "Points 1–10",
+    "produce": "Write 10 sentences, one per point",
+    "checkpoint": false
+   },
+   {
+    "week": 22,
+    "theme": "Mock HSK 4 paper",
+    "grammar": "Listening, reading, writing",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 23,
+    "theme": "HSK 4 speaking practice",
+    "grammar": "Speaking test format",
+    "produce": "Record answers to 5 practice questions",
+    "checkpoint": false
+   },
+   {
+    "week": 24,
+    "theme": "Final self-test",
+    "grammar": "All points",
+    "produce": "The Level 3 self-tests",
+    "checkpoint": true
+   }
+  ],
+  "4": [
+   {
+    "week": 1,
+    "theme": "Stage 4a · Bridge: gaps from Level 3",
+    "grammar": "Revise the ten Level 3 points",
+    "produce": "Take an HSK 4 practice paper and list gaps",
+    "checkpoint": false
+   },
+   {
+    "week": 2,
+    "theme": "Reading the news",
+    "grammar": "Headline vocabulary",
+    "produce": "Summarise a news item in 3 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 3,
+    "theme": "Whatever the situation",
+    "grammar": "Connector 1 (不管…都)",
+    "produce": "5 sentences about habits you keep",
+    "checkpoint": false
+   },
+   {
+    "week": 4,
+    "theme": "What success requires",
+    "grammar": "Connector 4 (只有…才)",
+    "produce": "Say what success requires in 5 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 5,
+    "theme": "Society and daily life",
+    "grammar": "Reading 800 characters",
+    "produce": "Give a 2-minute talk",
+    "checkpoint": false
+   },
+   {
+    "week": 6,
+    "theme": "Economy and work",
+    "grammar": "Reading 1,000 characters",
+    "produce": "Write a 200-character summary",
+    "checkpoint": false
+   },
+   {
+    "week": 7,
+    "theme": "Despite the difficulty",
+    "grammar": "Connector 5 (尽管…还是)",
+    "produce": "Describe a hard task you finished",
+    "checkpoint": false
+   },
+   {
+    "week": 8,
+    "theme": "No matter the result",
+    "grammar": "Connector 8 (无论…都)",
+    "produce": "Argue a point in 8 sentences",
+    "checkpoint": false
+   },
+   {
+    "week": 9,
+    "theme": "Education",
+    "grammar": "Reading 1,000 characters",
+    "produce": "Compare two education systems",
+    "checkpoint": false
+   },
+   {
+    "week": 10,
+    "theme": "Review and speaking",
+    "grammar": "Connectors 1, 4, 5 and 8",
+    "produce": "Record a 3-minute opinion",
+    "checkpoint": false
+   },
+   {
+    "week": 11,
+    "theme": "Technology",
+    "grammar": "Reading 1,200 characters",
+    "produce": "Debate one technology in a role-play",
+    "checkpoint": false
+   },
+   {
+    "week": 12,
+    "theme": "Mid-course test",
+    "grammar": "HSK 5 reading",
+    "produce": "HSK 5 reading paper, plus a 15-minute discussion",
+    "checkpoint": true
+   },
+   {
+    "week": 13,
+    "theme": "Health and lifestyle",
+    "grammar": "Reading 1,200 characters",
+    "produce": "Write a 250-character opinion",
+    "checkpoint": false
+   },
+   {
+    "week": 14,
+    "theme": "Environment",
+    "grammar": "Reading 1,200 characters",
+    "produce": "Summarise an article, then give your view",
+    "checkpoint": false
+   },
+   {
+    "week": 15,
+    "theme": "Culture and history",
+    "grammar": "Reading 1,500 characters",
+    "produce": "Explain a historical event briefly",
+    "checkpoint": false
+   },
+   {
+    "week": 16,
+    "theme": "Law and public rules",
+    "grammar": "Formal wording",
+    "produce": "Explain a rule and its reason",
+    "checkpoint": false
+   },
+   {
+    "week": 17,
+    "theme": "Travel and geography",
+    "grammar": "Reading 1,500 characters",
+    "produce": "Present a region in 3 minutes",
+    "checkpoint": false
+   },
+   {
+    "week": 18,
+    "theme": "Business",
+    "grammar": "Formal wording",
+    "produce": "Write a short business email",
+    "checkpoint": false
+   },
+   {
+    "week": 19,
+    "theme": "Interviews and opinions",
+    "grammar": "Listening at normal speed",
+    "produce": "Retell an interview in your own words",
+    "checkpoint": false
+   },
+   {
+    "week": 20,
+    "theme": "Essay writing",
+    "grammar": "Structure: claim, reason, example",
+    "produce": "Write a 300-character essay",
+    "checkpoint": false
+   },
+   {
+    "week": 21,
+    "theme": "Review",
+    "grammar": "Connectors 1, 4, 5 and 8",
+    "produce": "Write 8 sentences, one per structure",
+    "checkpoint": false
+   },
+   {
+    "week": 22,
+    "theme": "Mock HSK 5 paper",
+    "grammar": "Listening, reading, writing",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 23,
+    "theme": "HSK 5 speaking practice",
+    "grammar": "Speaking test format",
+    "produce": "Record answers to 5 practice questions",
+    "checkpoint": false
+   },
+   {
+    "week": 24,
+    "theme": "Stage 4a final self-test",
+    "grammar": "All structures",
+    "produce": "The stage 4a self-test",
+    "checkpoint": true
+   },
+   {
+    "week": 25,
+    "theme": "Stage 4b · Bridge: gaps from HSK 5",
+    "grammar": "Revise stage 4a structures",
+    "produce": "Take an HSK 5 practice paper and list gaps",
+    "checkpoint": false
+   },
+   {
+    "week": 26,
+    "theme": "Formal and written register",
+    "grammar": "Written versus spoken words",
+    "produce": "Rewrite a spoken paragraph in a formal style",
+    "checkpoint": false
+   },
+   {
+    "week": 27,
+    "theme": "Rather than",
+    "grammar": "Connector 2 (与其…不如)",
+    "produce": "Give advice using the structure 5 times",
+    "checkpoint": false
+   },
+   {
+    "week": 28,
+    "theme": "Explaining causes",
+    "grammar": "Connector 3 (之所以…是因为)",
+    "produce": "Explain 5 causes behind a news event",
+    "checkpoint": false
+   },
+   {
+    "week": 29,
+    "theme": "Society",
+    "grammar": "Reading 1,500 characters",
+    "produce": "Give a 3-minute talk",
+    "checkpoint": false
+   },
+   {
+    "week": 30,
+    "theme": "Economy and finance",
+    "grammar": "Reading 1,500 characters",
+    "produce": "Summarise an economic article",
+    "checkpoint": false
+   },
+   {
+    "week": 31,
+    "theme": "Let alone",
+    "grammar": "Connector 6 (何况)",
+    "produce": "Make 5 arguments from easy to hard",
+    "checkpoint": false
+   },
+   {
+    "week": 32,
+    "theme": "So that",
+    "grammar": "Connector 7 (以便)",
+    "produce": "Write instructions explaining why each step matters",
+    "checkpoint": false
+   },
+   {
+    "week": 33,
+    "theme": "Institutions",
+    "grammar": "Formal wording",
+    "produce": "Explain how an institution works",
+    "checkpoint": false
+   },
+   {
+    "week": 34,
+    "theme": "Review and translation",
+    "grammar": "Connectors 2, 3, 6 and 7",
+    "produce": "Translate a 150-character paragraph both ways",
+    "checkpoint": false
+   },
+   {
+    "week": 35,
+    "theme": "Science and innovation",
+    "grammar": "Reading 1,800 characters",
+    "produce": "Present a scientific idea simply",
+    "checkpoint": false
+   },
+   {
+    "week": 36,
+    "theme": "Mid-course test",
+    "grammar": "HSK 6 reading",
+    "produce": "HSK 6 reading paper, plus a 20-minute discussion",
+    "checkpoint": true
+   },
+   {
+    "week": 37,
+    "theme": "Literature",
+    "grammar": "Reading short stories",
+    "produce": "Retell a short story",
+    "checkpoint": false
+   },
+   {
+    "week": 38,
+    "theme": "History",
+    "grammar": "Reading 1,800 characters",
+    "produce": "Explain a cause and effect in history",
+    "checkpoint": false
+   },
+   {
+    "week": 39,
+    "theme": "Media and advertising",
+    "grammar": "Reading 1,800 characters",
+    "produce": "Analyse an advert in writing",
+    "checkpoint": false
+   },
+   {
+    "week": 40,
+    "theme": "Ethics and public debate",
+    "grammar": "Formal argument",
+    "produce": "Defend a position, then argue against it",
+    "checkpoint": false
+   },
+   {
+    "week": 41,
+    "theme": "Translation practice",
+    "grammar": "Both directions",
+    "produce": "Translate a 200-character passage",
+    "checkpoint": false
+   },
+   {
+    "week": 42,
+    "theme": "Essay writing",
+    "grammar": "Structure: claim, evidence, counter-argument",
+    "produce": "Write a 300-character essay",
+    "checkpoint": false
+   },
+   {
+    "week": 43,
+    "theme": "Idioms and set phrases",
+    "grammar": "Four-character idioms in context",
+    "produce": "Use 10 idioms in a paragraph",
+    "checkpoint": false
+   },
+   {
+    "week": 44,
+    "theme": "Presenting an argument",
+    "grammar": "Speaking for 5 minutes",
+    "produce": "Present and take questions",
+    "checkpoint": false
+   },
+   {
+    "week": 45,
+    "theme": "Review",
+    "grammar": "Connectors 2, 3, 6 and 7",
+    "produce": "Write 8 sentences, one per structure",
+    "checkpoint": false
+   },
+   {
+    "week": 46,
+    "theme": "Mock HSK 6 paper",
+    "grammar": "Listening, reading, writing",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 47,
+    "theme": "HSK 6 speaking practice",
+    "grammar": "Speaking test format",
+    "produce": "Record answers to 5 practice questions",
+    "checkpoint": false
+   },
+   {
+    "week": 48,
+    "theme": "Stage 4b final self-test",
+    "grammar": "All structures",
+    "produce": "The stage 4b self-test",
+    "checkpoint": true
+   }
+  ],
+  "5": [
+   {
+    "week": 1,
+    "theme": "Course 6 · Bridge: gaps from HSK 6",
+    "grammar": "Revise stage 4b structures",
+    "produce": "Take an HSK 6 practice paper and list gaps",
+    "checkpoint": false
+   },
+   {
+    "week": 2,
+    "theme": "Choose your field",
+    "grammar": "Primary-source reading in your field",
+    "produce": "Build a 50-term glossary",
+    "checkpoint": false
+   },
+   {
+    "week": 3,
+    "theme": "Newspaper commentary",
+    "grammar": "Formal written register",
+    "produce": "Summarise a commentary in 150 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 4,
+    "theme": "Long-form essays",
+    "grammar": "How Chinese essays build an argument",
+    "produce": "Outline an essay and critique the outline",
+    "checkpoint": false
+   },
+   {
+    "week": 5,
+    "theme": "Spoken versus written",
+    "grammar": "Register contrast",
+    "produce": "Rewrite a speech as a report",
+    "checkpoint": false
+   },
+   {
+    "week": 6,
+    "theme": "Debate",
+    "grammar": "Rebuttal phrases",
+    "produce": "A 10-minute debate with a native professional",
+    "checkpoint": false
+   },
+   {
+    "week": 7,
+    "theme": "Fiction: short stories",
+    "grammar": "Literary vocabulary",
+    "produce": "Retell and review a story",
+    "checkpoint": false
+   },
+   {
+    "week": 8,
+    "theme": "Classical fragments 1",
+    "grammar": "Common classical particles",
+    "produce": "Explain a short passage in modern Chinese",
+    "checkpoint": false
+   },
+   {
+    "week": 9,
+    "theme": "Idioms in context",
+    "grammar": "Set phrases and proverbs",
+    "produce": "Use 15 idioms in a 400-character text",
+    "checkpoint": false
+   },
+   {
+    "week": 10,
+    "theme": "Review and interpreting",
+    "grammar": "Consecutive interpreting basics",
+    "produce": "Interpret a 2-minute talk",
+    "checkpoint": false
+   },
+   {
+    "week": 11,
+    "theme": "Your field: vocabulary",
+    "grammar": "Technical terms",
+    "produce": "Present your field for 5 minutes",
+    "checkpoint": false
+   },
+   {
+    "week": 12,
+    "theme": "Mid-course test",
+    "grammar": "Essay and discussion",
+    "produce": "A 600-character essay, plus a 30-minute discussion",
+    "checkpoint": true
+   },
+   {
+    "week": 13,
+    "theme": "Policy and official documents",
+    "grammar": "Formal documents",
+    "produce": "Summarise a policy document",
+    "checkpoint": false
+   },
+   {
+    "week": 14,
+    "theme": "Economics and business",
+    "grammar": "Reading 2,000 characters",
+    "produce": "Write a 400-character analysis",
+    "checkpoint": false
+   },
+   {
+    "week": 15,
+    "theme": "Science and technology",
+    "grammar": "Reading 2,000 characters",
+    "produce": "Explain a technical idea to a general reader",
+    "checkpoint": false
+   },
+   {
+    "week": 16,
+    "theme": "Culture and the arts",
+    "grammar": "Reading a review",
+    "produce": "Write a 400-character review",
+    "checkpoint": false
+   },
+   {
+    "week": 17,
+    "theme": "Classical fragments 2",
+    "grammar": "Common classical particles",
+    "produce": "Explain a second passage",
+    "checkpoint": false
+   },
+   {
+    "week": 18,
+    "theme": "Interpreting practice",
+    "grammar": "Both directions",
+    "produce": "Interpret a 3-minute talk each way",
+    "checkpoint": false
+   },
+   {
+    "week": 19,
+    "theme": "Translation practice",
+    "grammar": "Accuracy over fluency",
+    "produce": "Translate a 300-character text each way",
+    "checkpoint": false
+   },
+   {
+    "week": 20,
+    "theme": "Presenting in your field",
+    "grammar": "Speaking for 10 minutes",
+    "produce": "Present and answer questions",
+    "checkpoint": false
+   },
+   {
+    "week": 21,
+    "theme": "Review",
+    "grammar": "Weak points from the course",
+    "produce": "Rewrite your three weakest pieces",
+    "checkpoint": false
+   },
+   {
+    "week": 22,
+    "theme": "Mock exam",
+    "grammar": "HSK 7–9 practice paper",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 23,
+    "theme": "Speaking practice",
+    "grammar": "Extended answers",
+    "produce": "Record a 5-minute extended answer",
+    "checkpoint": false
+   },
+   {
+    "week": 24,
+    "theme": "Course 6 final self-test",
+    "grammar": "All skills",
+    "produce": "A 600-character essay and a 30-minute discussion",
+    "checkpoint": true
+   },
+   {
+    "week": 25,
+    "theme": "Course 7 · Bridge: gaps from course 6",
+    "grammar": "Revise your weakest registers",
+    "produce": "List 20 gaps from the course 6 self-test",
+    "checkpoint": false
+   },
+   {
+    "week": 26,
+    "theme": "Research articles in your field",
+    "grammar": "Abstracts and conclusions",
+    "produce": "Summarise a research abstract in 200 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 27,
+    "theme": "Data and reports",
+    "grammar": "Describing figures and trends",
+    "produce": "Describe a chart in 300 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 28,
+    "theme": "Meetings and minutes",
+    "grammar": "Formal spoken register",
+    "produce": "Write the minutes of a recorded meeting",
+    "checkpoint": false
+   },
+   {
+    "week": 29,
+    "theme": "Negotiation",
+    "grammar": "Hedging and concession",
+    "produce": "A 15-minute negotiation role-play",
+    "checkpoint": false
+   },
+   {
+    "week": 30,
+    "theme": "Contracts and agreements",
+    "grammar": "Legal and formal wording",
+    "produce": "Explain the key terms of a contract",
+    "checkpoint": false
+   },
+   {
+    "week": 31,
+    "theme": "Long-form journalism",
+    "grammar": "Reading 3,000 characters",
+    "produce": "Write an 800-character response",
+    "checkpoint": false
+   },
+   {
+    "week": 32,
+    "theme": "Interpreting: numbers and names",
+    "grammar": "Note-taking for interpreting",
+    "produce": "Interpret a 5-minute talk with figures",
+    "checkpoint": false
+   },
+   {
+    "week": 33,
+    "theme": "Classical fragments 3",
+    "grammar": "Classical sentence patterns",
+    "produce": "Explain a passage and the idioms it gave",
+    "checkpoint": false
+   },
+   {
+    "week": 34,
+    "theme": "Review and interpreting",
+    "grammar": "Consecutive interpreting both ways",
+    "produce": "Interpret a 5-minute talk each way",
+    "checkpoint": false
+   },
+   {
+    "week": 35,
+    "theme": "Opinion columns",
+    "grammar": "Persuasive structure",
+    "produce": "Write an 800-character column",
+    "checkpoint": false
+   },
+   {
+    "week": 36,
+    "theme": "Mid-course test",
+    "grammar": "Essay and interpreting",
+    "produce": "An 800-character essay, plus a 5-minute interpreting task",
+    "checkpoint": true
+   },
+   {
+    "week": 37,
+    "theme": "Public speaking",
+    "grammar": "Speeches and toasts",
+    "produce": "Give a 10-minute speech",
+    "checkpoint": false
+   },
+   {
+    "week": 38,
+    "theme": "Social issues",
+    "grammar": "Reading 3,000 characters",
+    "produce": "Compare two positions in writing",
+    "checkpoint": false
+   },
+   {
+    "week": 39,
+    "theme": "History in depth",
+    "grammar": "Historical narrative",
+    "produce": "Explain a turning point in 600 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 40,
+    "theme": "Philosophy and ideas",
+    "grammar": "Abstract vocabulary",
+    "produce": "Explain one idea to a general reader",
+    "checkpoint": false
+   },
+   {
+    "week": 41,
+    "theme": "Translation: your field",
+    "grammar": "Terminology consistency",
+    "produce": "Translate a 500-character field text each way",
+    "checkpoint": false
+   },
+   {
+    "week": 42,
+    "theme": "Interpreting practice",
+    "grammar": "Longer segments",
+    "produce": "Interpret a 10-minute talk",
+    "checkpoint": false
+   },
+   {
+    "week": 43,
+    "theme": "Long report writing",
+    "grammar": "Sections, headings and summaries",
+    "produce": "Write a 1,000-character report",
+    "checkpoint": false
+   },
+   {
+    "week": 44,
+    "theme": "Presenting a project",
+    "grammar": "Speaking for 15 minutes",
+    "produce": "Present and defend a project",
+    "checkpoint": false
+   },
+   {
+    "week": 45,
+    "theme": "Review",
+    "grammar": "Weak points from the course",
+    "produce": "Rewrite your three weakest pieces",
+    "checkpoint": false
+   },
+   {
+    "week": 46,
+    "theme": "Mock exam",
+    "grammar": "HSK 7–9 practice paper",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 47,
+    "theme": "Speaking practice",
+    "grammar": "Extended answers",
+    "produce": "Record a 10-minute talk with questions",
+    "checkpoint": false
+   },
+   {
+    "week": 48,
+    "theme": "Course 7 final self-test",
+    "grammar": "All skills",
+    "produce": "A 1,000-character report and a 10-minute interpreting task",
+    "checkpoint": true
+   },
+   {
+    "week": 49,
+    "theme": "Course 8 · Bridge: gaps from course 7",
+    "grammar": "Revise your weakest registers",
+    "produce": "List 20 gaps from the course 7 self-test",
+    "checkpoint": false
+   },
+   {
+    "week": 50,
+    "theme": "Modern short fiction",
+    "grammar": "Literary description",
+    "produce": "Write a 600-character story",
+    "checkpoint": false
+   },
+   {
+    "week": 51,
+    "theme": "Modern essays (散文)",
+    "grammar": "Lyrical prose",
+    "produce": "Write a 600-character personal essay",
+    "checkpoint": false
+   },
+   {
+    "week": 52,
+    "theme": "Modern poetry",
+    "grammar": "Imagery and rhythm",
+    "produce": "Read a poem aloud and explain it",
+    "checkpoint": false
+   },
+   {
+    "week": 53,
+    "theme": "Tang poetry",
+    "grammar": "Classical verse forms",
+    "produce": "Recite and explain two Tang poems",
+    "checkpoint": false
+   },
+   {
+    "week": 54,
+    "theme": "Classical prose",
+    "grammar": "Classical function words",
+    "produce": "Explain a classical prose passage",
+    "checkpoint": false
+   },
+   {
+    "week": 55,
+    "theme": "Academic writing",
+    "grammar": "Citations and hedging",
+    "produce": "Write a 1,000-character literature review",
+    "checkpoint": false
+   },
+   {
+    "week": 56,
+    "theme": "Academic lectures",
+    "grammar": "Note-taking at full speed",
+    "produce": "Summarise a 30-minute lecture",
+    "checkpoint": false
+   },
+   {
+    "week": 57,
+    "theme": "Literary criticism",
+    "grammar": "Evaluative language",
+    "produce": "Review a novel chapter in 800 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 58,
+    "theme": "Review and translation",
+    "grammar": "Literary translation",
+    "produce": "Translate a 300-character literary passage",
+    "checkpoint": false
+   },
+   {
+    "week": 59,
+    "theme": "Drama and film",
+    "grammar": "Dialogue and subtext",
+    "produce": "Analyse a scene in 600 characters",
+    "checkpoint": false
+   },
+   {
+    "week": 60,
+    "theme": "Mid-course test",
+    "grammar": "Literary reading and essay",
+    "produce": "Explain an unseen literary passage, plus a 1,000-character essay",
+    "checkpoint": true
+   },
+   {
+    "week": 61,
+    "theme": "Novels: a full chapter",
+    "grammar": "Reading 5,000 characters",
+    "produce": "Retell and discuss a chapter",
+    "checkpoint": false
+   },
+   {
+    "week": 62,
+    "theme": "Academic debate",
+    "grammar": "Argument and counter-argument",
+    "produce": "A 30-minute debate on an abstract topic",
+    "checkpoint": false
+   },
+   {
+    "week": 63,
+    "theme": "Classical fragments 4",
+    "grammar": "Classical allusions in modern texts",
+    "produce": "Find and explain 10 allusions",
+    "checkpoint": false
+   },
+   {
+    "week": 64,
+    "theme": "Interpreting: academic talks",
+    "grammar": "Simultaneous listening practice",
+    "produce": "Interpret a 10-minute academic talk",
+    "checkpoint": false
+   },
+   {
+    "week": 65,
+    "theme": "Exam writing",
+    "grammar": "HSK 7–9 writing tasks",
+    "produce": "Write two timed exam essays",
+    "checkpoint": false
+   },
+   {
+    "week": 66,
+    "theme": "Exam reading",
+    "grammar": "HSK 7–9 reading tasks",
+    "produce": "A timed reading section",
+    "checkpoint": false
+   },
+   {
+    "week": 67,
+    "theme": "Exam listening",
+    "grammar": "HSK 7–9 listening tasks",
+    "produce": "A timed listening section",
+    "checkpoint": false
+   },
+   {
+    "week": 68,
+    "theme": "Exam speaking and translation",
+    "grammar": "HSK 7–9 speaking and translation tasks",
+    "produce": "Record a full speaking section",
+    "checkpoint": false
+   },
+   {
+    "week": 69,
+    "theme": "Review",
+    "grammar": "Weak points from the mock sections",
+    "produce": "Rewrite your three weakest pieces",
+    "checkpoint": false
+   },
+   {
+    "week": 70,
+    "theme": "Mock exam 1",
+    "grammar": "Full HSK 7–9 practice paper",
+    "produce": "Score yourself and list weak points",
+    "checkpoint": false
+   },
+   {
+    "week": 71,
+    "theme": "Mock exam 2",
+    "grammar": "Full HSK 7–9 practice paper",
+    "produce": "Score yourself against mock exam 1",
+    "checkpoint": false
+   },
+   {
+    "week": 72,
+    "theme": "Level 5 final self-test",
+    "grammar": "All skills",
+    "produce": "The Level 5 self-tests, then sit the HSK 7–9 exam",
+    "checkpoint": true
+   }
   ]
  },
  "grammar": {
@@ -476,6 +1660,270 @@
     "pinyin": "Wǒ mǎi le chá.",
     "meaning": "I bought tea.",
     "week": 13
+   }
+  ],
+  "2": [
+   {
+    "number": 1,
+    "pattern": "比 comparison",
+    "example": "今天比昨天冷。",
+    "pinyin": "Jīntiān bǐ zuótiān lěng.",
+    "meaning": "Today is colder than yesterday.",
+    "week": 3
+   },
+   {
+    "number": 2,
+    "pattern": "把 sentence",
+    "example": "请把门关上。",
+    "pinyin": "Qǐng bǎ mén guān shàng.",
+    "meaning": "Please close the door.",
+    "week": 14
+   },
+   {
+    "number": 3,
+    "pattern": "过 for experience",
+    "example": "我去过北京。",
+    "pinyin": "Wǒ qù guo Běijīng.",
+    "meaning": "I have been to Beijing.",
+    "week": 5
+   },
+   {
+    "number": 4,
+    "pattern": "正在 for in progress",
+    "example": "他正在看书。",
+    "pinyin": "Tā zhèngzài kàn shū.",
+    "meaning": "He is reading.",
+    "week": 6
+   },
+   {
+    "number": 5,
+    "pattern": "得 degree complement",
+    "example": "她说得很好。",
+    "pinyin": "Tā shuō de hěn hǎo.",
+    "meaning": "She speaks very well.",
+    "week": 7
+   },
+   {
+    "number": 6,
+    "pattern": "Resultative complement",
+    "example": "我听懂了。",
+    "pinyin": "Wǒ tīng dǒng le.",
+    "meaning": "I understood (what I heard).",
+    "week": 8
+   },
+   {
+    "number": 7,
+    "pattern": "因为…所以…",
+    "example": "因为下雨，所以我没去。",
+    "pinyin": "Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.",
+    "meaning": "Because it rained, I didn't go.",
+    "week": 9
+   },
+   {
+    "number": 8,
+    "pattern": "虽然…但是…",
+    "example": "虽然很贵，但是很好。",
+    "pinyin": "Suīrán hěn guì, dànshì hěn hǎo.",
+    "meaning": "Although it is expensive, it is good.",
+    "week": 11
+   },
+   {
+    "number": 9,
+    "pattern": "如果…就…",
+    "example": "如果你有时间，我们就去看电影。",
+    "pinyin": "Rúguǒ nǐ yǒu shíjiān, wǒmen jiù qù kàn diànyǐng.",
+    "meaning": "If you have time, we will go to a film.",
+    "week": 12
+   },
+   {
+    "number": 10,
+    "pattern": "要…了 for soon",
+    "example": "火车要到了。",
+    "pinyin": "Huǒchē yào dào le.",
+    "meaning": "The train is about to arrive.",
+    "week": 13
+   }
+  ],
+  "3": [
+   {
+    "number": 1,
+    "pattern": "被 passive",
+    "example": "我的手机被偷了。",
+    "pinyin": "Wǒ de shǒujī bèi tōu le.",
+    "meaning": "My phone was stolen.",
+    "week": 3
+   },
+   {
+    "number": 2,
+    "pattern": "越来越",
+    "example": "天气越来越冷。",
+    "pinyin": "Tiānqì yuèláiyuè lěng.",
+    "meaning": "The weather is getting colder and colder.",
+    "week": 2
+   },
+   {
+    "number": 3,
+    "pattern": "除了…以外，还…",
+    "example": "除了英语以外，我还会说中文。",
+    "pinyin": "Chúle Yīngyǔ yǐwài, wǒ hái huì shuō Zhōngwén.",
+    "meaning": "Besides English, I can also speak Chinese.",
+    "week": 4
+   },
+   {
+    "number": 4,
+    "pattern": "不但…而且…",
+    "example": "他不但会唱歌，而且会跳舞。",
+    "pinyin": "Tā búdàn huì chànggē, érqiě huì tiàowǔ.",
+    "meaning": "He can not only sing but also dance.",
+    "week": 8
+   },
+   {
+    "number": 5,
+    "pattern": "连…都…",
+    "example": "他连早饭都没吃。",
+    "pinyin": "Tā lián zǎofàn dōu méi chī.",
+    "meaning": "He didn't even eat breakfast.",
+    "week": 5
+   },
+   {
+    "number": 6,
+    "pattern": "是…的 for emphasis",
+    "example": "我是昨天到的。",
+    "pinyin": "Wǒ shì zuótiān dào de.",
+    "meaning": "It was yesterday that I arrived.",
+    "week": 6
+   },
+   {
+    "number": 7,
+    "pattern": "一…就…",
+    "example": "他一下班就回家。",
+    "pinyin": "Tā yí xiàbān jiù huí jiā.",
+    "meaning": "As soon as he finishes work he goes home.",
+    "week": 7
+   },
+   {
+    "number": 8,
+    "pattern": "即使…也…",
+    "example": "即使下雨，我们也去。",
+    "pinyin": "Jíshǐ xià yǔ, wǒmen yě qù.",
+    "meaning": "Even if it rains, we will go.",
+    "week": 9
+   },
+   {
+    "number": 9,
+    "pattern": "对…来说",
+    "example": "对我来说，这很难。",
+    "pinyin": "Duì wǒ lái shuō, zhè hěn nán.",
+    "meaning": "For me, this is hard.",
+    "week": 11
+   },
+   {
+    "number": 10,
+    "pattern": "既…又…",
+    "example": "这家饭店既便宜又好吃。",
+    "pinyin": "Zhè jiā fàndiàn jì piányi yòu hǎochī.",
+    "meaning": "This restaurant is both cheap and tasty.",
+    "week": 12
+   }
+  ],
+  "4": [
+   {
+    "number": 1,
+    "pattern": "不管…都…",
+    "example": "不管多忙，他都坚持锻炼。",
+    "pinyin": "Bùguǎn duō máng, tā dōu jiānchí duànliàn.",
+    "meaning": "No matter how busy, he keeps exercising.",
+    "week": 3
+   },
+   {
+    "number": 2,
+    "pattern": "与其…不如…",
+    "example": "与其抱怨，不如想办法解决。",
+    "pinyin": "Yǔqí bàoyuàn, bùrú xiǎng bànfǎ jiějué.",
+    "meaning": "Rather than complain, better to find a solution.",
+    "week": 27
+   },
+   {
+    "number": 3,
+    "pattern": "之所以…是因为…",
+    "example": "他之所以迟到，是因为堵车。",
+    "pinyin": "Tā zhī suǒyǐ chídào, shì yīnwèi dǔchē.",
+    "meaning": "The reason he was late is the traffic.",
+    "week": 28
+   },
+   {
+    "number": 4,
+    "pattern": "只有…才…",
+    "example": "只有多练习，才能进步。",
+    "pinyin": "Zhǐyǒu duō liànxí, cái néng jìnbù.",
+    "meaning": "Only with more practice can you improve.",
+    "week": 4
+   },
+   {
+    "number": 5,
+    "pattern": "尽管…还是…",
+    "example": "尽管很累，他还是完成了工作。",
+    "pinyin": "Jǐnguǎn hěn lèi, tā háishi wánchéng le gōngzuò.",
+    "meaning": "Although tired, he still finished the work.",
+    "week": 7
+   },
+   {
+    "number": 6,
+    "pattern": "何况",
+    "example": "大人都觉得难，何况孩子呢？",
+    "pinyin": "Dàren dōu juéde nán, hékuàng háizi ne?",
+    "meaning": "Even adults find it hard, let alone children.",
+    "week": 31
+   },
+   {
+    "number": 7,
+    "pattern": "以便",
+    "example": "请提前告诉我，以便我安排时间。",
+    "pinyin": "Qǐng tíqián gàosu wǒ, yǐbiàn wǒ ānpái shíjiān.",
+    "meaning": "Tell me in advance so that I can plan my time.",
+    "week": 32
+   },
+   {
+    "number": 8,
+    "pattern": "无论…都…",
+    "example": "无论结果如何，我们都接受。",
+    "pinyin": "Wúlùn jiéguǒ rúhé, wǒmen dōu jiēshòu.",
+    "meaning": "Whatever the result, we accept it.",
+    "week": 8
+   }
+  ],
+  "5": [
+   {
+    "number": 1,
+    "pattern": "随着… (with the development of)",
+    "example": "随着技术的发展，生活越来越方便。",
+    "pinyin": "Suízhe jìshù de fāzhǎn, shēnghuó yuèláiyuè fāngbiàn.",
+    "meaning": "With the development of technology, life is ever more convenient.",
+    "week": 3
+   },
+   {
+    "number": 2,
+    "pattern": "一方面…另一方面…",
+    "example": "一方面，自动化提高了效率；另一方面，它也引发了担忧。",
+    "pinyin": "Yì fāngmiàn, zìdònghuà tígāo le xiàolǜ; lìng yì fāngmiàn, tā yě yǐnfā le dānyōu.",
+    "meaning": "On the one hand, automation raises efficiency; on the other, it also raises worries.",
+    "week": 4
+   },
+   {
+    "number": 3,
+    "pattern": "在…与…之间",
+    "example": "我们要在创新与稳定之间取得平衡。",
+    "pinyin": "Wǒmen yào zài chuàngxīn yǔ wěndìng zhījiān qǔdé pínghéng.",
+    "meaning": "We must strike a balance between innovation and stability.",
+    "week": 5
+   },
+   {
+    "number": 4,
+    "pattern": "不亦…乎 (classical: is it not…?)",
+    "example": "有朋自远方来，不亦乐乎？",
+    "pinyin": "Yǒu péng zì yuǎnfāng lái, bú yì lè hū?",
+    "meaning": "To have friends come from far away: is that not a joy?",
+    "week": 8
    }
   ]
  },
@@ -592,6 +2040,45 @@
      }
     ]
    }
+  ],
+  "2": [
+   {
+    "number": 4,
+    "title": "Weekend plans",
+    "week": 16,
+    "lines": [
+     {
+      "speaker": "A",
+      "chinese": "周末你打算做什么？",
+      "pinyin": "Zhōumò nǐ dǎsuàn zuò shénme?",
+      "english": "What do you plan to do this weekend?"
+     },
+     {
+      "speaker": "B",
+      "chinese": "我打算去公园跑步，然后和朋友一起吃饭。你呢？",
+      "pinyin": "Wǒ dǎsuàn qù gōngyuán pǎobù, ránhòu hé péngyou yìqǐ chī fàn. Nǐ ne?",
+      "english": "I plan to go running in the park, then eat with friends. And you?"
+     },
+     {
+      "speaker": "A",
+      "chinese": "我要在家复习，因为下个星期有考试。",
+      "pinyin": "Wǒ yào zài jiā fùxí, yīnwèi xià gè xīngqī yǒu kǎoshì.",
+      "english": "I'll revise at home, because there's an exam next week."
+     },
+     {
+      "speaker": "B",
+      "chinese": "虽然你很忙，但是也要休息。",
+      "pinyin": "Suīrán nǐ hěn máng, dànshì yě yào xiūxi.",
+      "english": "Although you're busy, you need to rest too."
+     },
+     {
+      "speaker": "A",
+      "chinese": "你说得对。我昨天学了三个小时。",
+      "pinyin": "Nǐ shuō de duì. Wǒ zuótiān xué le sān gè xiǎoshí.",
+      "english": "You're right. I studied for three hours yesterday."
+     }
+    ]
+   }
   ]
  },
  "checkpoints": {
@@ -611,6 +2098,84 @@
     "task": "A 5-minute conversation with a tutor on family, work, food and plans; read a 60-word beginner text",
     "pass_mark": "You answer 8 of 10 questions without help; you understand about 80% of the text"
    }
+  ],
+  "2": [
+   {
+    "week": 12,
+    "task": "Mid-course test: an HSK 3 listening paper, plus a 5-minute conversation with a tutor",
+    "pass_mark": "70% or higher in listening; the conversation finishes without switching to English"
+   },
+   {
+    "week": 24,
+    "task": "A full HSK 3 practice paper and the HSK 3 speaking test; a 5-minute conversation about plans, hobbies and the past week; a 100-character diary entry handwritten; all ten grammar points used in your own sentences",
+    "pass_mark": "70% or higher in listening and reading; no switch to English; no more than 5 errors in the diary entry"
+   }
+  ],
+  "3": [
+   {
+    "week": 12,
+    "task": "Mid-course test: an HSK 4 reading paper, plus a 10-minute conversation with a tutor",
+    "pass_mark": "70% or higher in reading; you keep the conversation going without English"
+   },
+   {
+    "week": 24,
+    "task": "A full HSK 4 practice paper and the HSK 4 speaking test; a 10-minute conversation defending an opinion; a 120-character email; a 400-character article summarised aloud in 5 sentences",
+    "pass_mark": "70% or higher in listening, reading and writing; no more than 5 errors in the email; the summary spoken without notes"
+   }
+  ],
+  "4": [
+   {
+    "week": 12,
+    "task": "Mid-course test: an HSK 5 reading paper, plus a 15-minute discussion with a tutor",
+    "pass_mark": "70% or higher in reading; you give reasons and answer counter-arguments"
+   },
+   {
+    "week": 24,
+    "task": "Stage 4a self-test: a full HSK 5 practice paper and the HSK 5 speaking test; a 300-character essay",
+    "pass_mark": "70% or higher on the paper; no more than 8 errors in the essay"
+   },
+   {
+    "week": 36,
+    "task": "Mid-course test: an HSK 6 reading paper, plus a 20-minute discussion with a tutor",
+    "pass_mark": "70% or higher in reading; you keep a formal register through the discussion"
+   },
+   {
+    "week": 48,
+    "task": "Stage 4b self-test: a full HSK 6 practice paper and the HSK 6 speaking test; a 15-minute news discussion; a 200-character passage translated both ways",
+    "pass_mark": "70% or higher on the paper; a tutor confirms the translation in both directions"
+   }
+  ],
+  "5": [
+   {
+    "week": 12,
+    "task": "Mid-course test: a 600-character essay, plus a 30-minute discussion with a native professional",
+    "pass_mark": "A clear argument with no more than 8 errors; the discussion stays on an abstract topic in Chinese"
+   },
+   {
+    "week": 24,
+    "task": "Course 6 self-test: a 30-minute discussion of policy, ethics or culture; a 600-character essay; a 3-minute talk interpreted both ways",
+    "pass_mark": "No more than 8 errors in the essay; the main points survive interpreting in both directions"
+   },
+   {
+    "week": 36,
+    "task": "Mid-course test (course 7): an 800-character essay, plus a 5-minute talk interpreted consecutively",
+    "pass_mark": "No more than 8 errors; the figures and names in the talk come through correctly"
+   },
+   {
+    "week": 48,
+    "task": "Course 7 self-test: a 1,000-character report in your field and a 10-minute talk interpreted both ways",
+    "pass_mark": "A tutor confirms the report's register and the interpreting's accuracy"
+   },
+   {
+    "week": 60,
+    "task": "Mid-course test (course 8): explain an unseen literary passage in your own words; a 1,000-character essay",
+    "pass_mark": "The passage's meaning and register explained correctly; no more than 8 errors in the essay"
+   },
+   {
+    "week": 72,
+    "task": "Level 5 self-tests: the HSK 7–9 exam at the level you want; an unseen literary or classical passage explained",
+    "pass_mark": "Certified at HSK 7, 8 or 9; the passage explained without help"
+   }
   ]
  },
  "weekly_checklist": {
@@ -621,6 +2186,38 @@
    "One recording of yourself, compared with a native speaker",
    "24 new words learned, plus about 12 new handwritten characters in weeks 5–12",
    "One short conversation or voice message with a tutor or language partner"
+  ],
+  "2": [
+   "Five or six study days done, 60 minutes each",
+   "All due flashcards cleared, including sentence cards",
+   "About 25 new words learned, plus the week's grammar point",
+   "One recording of yourself retelling a clip",
+   "Two 30-minute tutor lessons focused on conversation",
+   "One written paragraph sent to the tutor to correct"
+  ],
+  "3": [
+   "Five or six study days done, 75 minutes each",
+   "All due flashcards cleared, words shown inside sentences",
+   "About 50 new words learned, about 8 a day",
+   "Five reading texts of 300–600 characters, each summarised aloud",
+   "One 120-character note or email written",
+   "Two 45-minute tutor lessons: one free conversation, one correcting your writing"
+  ],
+  "4": [
+   "Five or six study days done, 90 minutes each",
+   "All due flashcards cleared, with collocations and idioms",
+   "80 new words in stage 4a or 90 in stage 4b, plus 5 four-character idioms",
+   "Five authentic articles of 800–1,500 characters read, unknown words carded",
+   "One 300-character essay written",
+   "Two 60-minute tutor lessons: one debate, one rewriting your essay"
+  ],
+  "5": [
+   "Five or six study days done, 90 minutes or more each",
+   "All due cards cleared: rare words, set phrases and literary idioms",
+   "About 100 new words (80 in course 8), each marked by register",
+   "Daily reading in your chosen field",
+   "One essay of 600 characters or more, or one paragraph rewritten in another register",
+   "Two sessions with a native professional: one debate, one interpreting a short talk"
   ]
  },
  "radicals": [

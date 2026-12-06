@@ -2,7 +2,10 @@
 
 from datetime import date
 
-from .models import User
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from .models import CourseWeek, User
 from .schemas import DEFAULT_SETTINGS
 
 
@@ -22,3 +25,13 @@ def current_week(user: User, total_weeks: int = 24, today: date | None = None) -
     today = today or date.today()
     week = (today - date.fromisoformat(start)).days // 7 + 1
     return max(1, min(week, total_weeks))
+
+
+def weeks_in_level(session: Session, level: int) -> int:
+    """Course weeks at a level: 24, or 48 and 72 at Levels 4 and 5, which run several courses."""
+    return session.scalar(select(func.max(CourseWeek.week)).where(CourseWeek.level == level)) or 24
+
+
+def learner_week(session: Session, user: User, today: date | None = None) -> int:
+    """The learner's week in their current level."""
+    return current_week(user, weeks_in_level(session, current_level(user)), today)

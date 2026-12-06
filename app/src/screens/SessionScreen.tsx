@@ -12,6 +12,7 @@ import { useStudySession } from "../hooks/useStudySession";
 import { getLevel, getWeek } from "../services/curriculumService";
 import { formatClock } from "../services/studyService";
 import { NewWords } from "./LearnScreen";
+import { ReadScreen } from "./ReadScreen";
 import { ReviewScreen } from "./ReviewScreen";
 import { WriteScreen } from "./WriteScreen";
 
@@ -103,7 +104,8 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
                 : <DialoguePlayer key="speak-words" title="Say each word aloud, then use it in a sentence" lines={wordLines} mode="speak" onSpeaking={setSpeaking} />
             )}
             {block.kind === "writing" && <WriteScreen />}
-            {!["review", "new", "listening", "speaking", "writing"].includes(block.kind) && (
+            {block.kind === "reading" && <ReadScreen />}
+            {!["review", "new", "listening", "speaking", "writing", "reading"].includes(block.kind) && (
               <div className="panel"><p>{block.detail}</p><p className="muted">This block's own tool arrives in a later milestone. Use the timer and tick it off when done.</p></div>
             )}
           </div>

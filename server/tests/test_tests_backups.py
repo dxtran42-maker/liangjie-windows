@@ -71,3 +71,22 @@ def test_backups(auth_client, tmp_path):
     assert Path(listing["folder"]).name == "backups"
     created = auth_client.post("/v1/backups").json()
     assert created["name"].startswith("liangjie-") and created["size_bytes"] > 0
+
+
+def test_later_levels_list_their_checkpoints_and_papers(auth_client):
+    auth_client.patch("/v1/users/me", json={"settings": {"current_level": 4}})
+    _week(auth_client, 36)
+    listing = auth_client.get("/v1/tests").json()
+    assert [(c["level"], c["week"]) for c in listing if c["level"] == 4] == [(4, 12), (4, 24), (4, 36), (4, 48)]
+    assert {c["level"] for c in listing} == {1, 2, 3, 4}
+    available = [(c["level"], c["week"]) for c in listing if c["available"]]
+    assert (4, 36) in available and (4, 48) not in available
+    paper = auth_client.get("/v1/tests/4/36/paper", params={"seed": 7}).json()
+    assert len(paper["words"]) == 20 and len(paper["tones"]) == 10 and len(paper["sentences"]) == 5
+
+
+def test_readings_unlock_by_week_at_later_levels(auth_client):
+    auth_client.patch("/v1/users/me", json={"settings": {"current_level": 5}})
+    _week(auth_client, 3)
+    unlocked = {r["id"] for r in auth_client.get("/v1/readings").json() if r["unlocked"]}
+    assert "l5-03-ai" in unlocked and "l5-08-analects" not in unlocked and "l4-07-marathon" in unlocked

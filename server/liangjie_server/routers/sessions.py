@@ -9,8 +9,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from ..deps import SessionDep, UserDep
-from ..models import Card, ContentInfo, CourseWeek, ReviewLog, RoutineBlock, StudySession, User, Vocabulary, WeeklyReview
-from ..progress import current_level, current_week, user_settings
+from ..models import Card, ContentInfo, ReviewLog, RoutineBlock, StudySession, User, Vocabulary, WeeklyReview
+from ..progress import current_level, current_week, user_settings, weeks_in_level
 
 router = APIRouter(tags=["study"])
 
@@ -70,10 +70,6 @@ def scale_minutes(minutes: list[int], target: int) -> list[int]:
     return scaled
 
 
-def _weeks_in_level(session, level: int) -> int:
-    return session.scalar(select(func.max(CourseWeek.week)).where(CourseWeek.level == level)) or 24
-
-
 def _today(day: str | None) -> str:
     return day or date.today().isoformat()
 
@@ -86,7 +82,7 @@ def today_session(user: UserDep, session: SessionDep, day: str | None = Query(No
     if existing:
         return _out(existing)
     level = current_level(user)
-    week = current_week(user, _weeks_in_level(session, level), date.fromisoformat(key))
+    week = current_week(user, weeks_in_level(session, level), date.fromisoformat(key))
     routine = list(session.scalars(select(RoutineBlock).where(RoutineBlock.level == level).order_by(RoutineBlock.position)))
     minutes = scale_minutes([b.minutes for b in routine], int(user_settings(user)["daily_minutes"]))
     blocks = [Block(kind=b.kind, title=b.title, detail=b.detail, minutes=m).model_dump() for b, m in zip(routine, minutes, strict=True)]
@@ -204,7 +200,7 @@ class Summary(BaseModel):
 def summary(user: UserDep, session: SessionDep, today: date | None = None) -> Summary:
     today = today or date.today()
     level = current_level(user)
-    weeks = _weeks_in_level(session, level)
+    weeks = weeks_in_level(session, level)
     week = current_week(user, weeks, today)
     history = _days(session, user.id, today - timedelta(days=400), today)
     monday = today - timedelta(days=today.weekday())
@@ -244,7 +240,7 @@ def level_progress(level: int, user: UserDep, session: SessionDep) -> list[WeekP
     mine = dict(session.execute(select(Vocabulary.intro_week, func.count()).join(Card, Card.word_id == Vocabulary.id)
                                 .where(Vocabulary.app_level == level, Card.user_id == user.id)
                                 .group_by(Vocabulary.intro_week)).tuples().all())
-    weeks = _weeks_in_level(session, level)
+    weeks = weeks_in_level(session, level)
     return [WeekProgress(week=w, words_total=totals.get(w, 0), words_in_deck=mine.get(w, 0)) for w in range(1, weeks + 1)]
 
 

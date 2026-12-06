@@ -7,7 +7,7 @@ from sqlalchemy import select
 from .. import reference
 from ..deps import SessionDep, UserDep
 from ..models import Card, Vocabulary
-from ..progress import current_level, current_week
+from ..progress import current_level, learner_week
 
 router = APIRouter(tags=["reference"])
 
@@ -119,14 +119,16 @@ def _summary(r: dict, level: int, week: int) -> dict:
 
 
 @router.get("/readings", response_model=list[ReadingSummary])
-def readings(user: UserDep) -> list[dict]:
-    level, week = current_level(user), current_week(user)
-    return [_summary(r, level, week) for r in reference.readings()]
+def readings(user: UserDep, session: SessionDep) -> list[dict]:
+    level, week = current_level(user), learner_week(session, user)
+    # Your own level first, then the levels before it (most recent first), then the ones to come.
+    order = sorted(reference.readings(), key=lambda r: (r["level"] > level, -r["level"] if r["level"] <= level else r["level"], r["week"]))
+    return [_summary(r, level, week) for r in order]
 
 
 @router.get("/readings/{reading_id}", response_model=Reading)
-def reading(reading_id: str, user: UserDep) -> dict:
+def reading(reading_id: str, user: UserDep, session: SessionDep) -> dict:
     for r in reference.readings():
         if r["id"] == reading_id:
-            return _summary(r, current_level(user), current_week(user))
+            return _summary(r, current_level(user), learner_week(session, user))
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail="There is no such reading.")
