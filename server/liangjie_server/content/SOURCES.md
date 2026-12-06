@@ -10,4 +10,10 @@
 * `curriculum.json` is written by `scripts/curriculum_source.py` from Viet's study plan
   ("Mandarin Study Plan and Materials").
 
+* `dictionary.tsv.gz` is CC-CEDICT (CC BY-SA 4.0), built by `scripts/build_reference.py`.
+* `strokes.json.gz` is Hanzi Writer's character data (github.com/chanind/hanzi-writer-data),
+  derived from Make Me a Hanzi and the Arphic PL fonts; see `ARPHICPL.TXT`.
+* `readings.json` holds short Level 1 texts written for the app from the course word list.
+  They need the same tutor check as the words.
+
 Entries are marked `reviewed: false` until a tutor has checked them.

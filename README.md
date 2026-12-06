@@ -15,7 +15,16 @@ course start date, minutes a day, pace, look and tutor size. The server holds
 the full HSK 3.0 word list (10,947 words with English glosses) and the Level 1
 course from the study plan: 24 weeks, the daily routine, 10 sentence patterns,
 3 dialogues, 3 checkpoints and 12 radicals. Today shows your current week, its
-grammar and its 24 new words. Later milestones (W2 to W6) add the study tools.
+grammar and its 24 new words.
+
+W2 adds the core study tools: **Learn** (four new words at a time with audio,
+stroke animation and a dictionary of 124,000 entries), **Review** (spaced
+repetition flashcards, keys Space and 1 to 4), **Read** (graded texts where
+every word is clickable, with pinyin and English toggles), **Write** (watch,
+trace or write from memory with the mouse, each stroke checked) and
+Lín lǎoshī, the tutor avatar. Audio uses Microsoft's natural online voice and
+falls back to the Windows voice offline; for the fallback, add the Chinese
+(Simplified) speech pack in Windows Settings > Time & language > Speech.
 
 ## One-time setup (Windows 10 or 11)
 
