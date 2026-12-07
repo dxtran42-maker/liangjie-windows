@@ -1,4 +1,4 @@
-/** Conversation with Lín lǎoshī (server /chat, which asks Gemini). */
+/** Conversation with Lín lǎoshī (server /chat, which asks the model on this PC or Gemini). */
 import { z } from "zod";
 import { apiRequest } from "../api/client";
 
@@ -15,7 +15,8 @@ const conversationSchema = z.object({ id: z.string(), lines: z.array(lineSchema)
 export type ChatLine = z.output<typeof lineSchema>;
 export type Conversation = z.output<typeof conversationSchema>;
 
-const SLOW = 90_000;
+// The model on this PC can take a minute on an older processor.
+const SLOW = 240_000;
 
 export const startConversation = (topic: string) =>
   apiRequest("/chat", { method: "POST", body: { topic }, schema: conversationSchema, timeoutMs: SLOW });

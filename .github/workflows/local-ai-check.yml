@@ -1,0 +1,38 @@
+name: Local AI check
+
+# Runs the tutor's local-AI path against a real Ollama and Qwen model on a CPU runner,
+# so replies, JSON shape and timings can be checked before an installer goes out.
+on:
+  push:
+    branches: ["local-ai*"]
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model tag
+        default: qwen3.5:2b
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Install Ollama and the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags && break; sleep 2; done
+          ollama --version
+          ollama pull "${{ inputs.model || 'qwen3.5:2b' }}"
+          ollama list
+      - name: Talk to it through the app's server
+        run: python scripts/local_ai_smoke.py "${{ inputs.model || 'qwen3.5:2b' }}"
+      - if: always()
+        run: tail -50 /tmp/ollama.log

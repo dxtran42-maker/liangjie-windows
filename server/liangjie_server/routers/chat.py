@@ -13,6 +13,7 @@ from sqlalchemy import select
 from ..ai import ask
 from ..deps import SessionDep, UserDep
 from ..models import ChatMessage
+from ..reference import pinyin_for
 from ..tutor_context import describe, learner_context
 
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -110,6 +111,18 @@ def _out(conversation: str, lines: list[ChatMessage]) -> Conversation:
                                                      correction=l.correction) for l in lines])
 
 
+def _turn(request: Request, reply: object) -> dict:
+    """The reply as a dict, with pinyin from the dictionary when the small local model answered."""
+    if not isinstance(reply, dict):
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="Lín lǎoshī's answer came out garbled. Try again.")
+    reply = {k: str(v) if v is not None else "" for k, v in reply.items()}
+    if getattr(request.state, "ai_provider", "gemini") == "local":
+        for field in ("heard", "reply"):
+            if reply.get(field):
+                reply[f"{field}_pinyin"] = pinyin_for(reply[field])
+    return reply
+
+
 @router.post("", response_model=Conversation, status_code=status.HTTP_201_CREATED)
 def start(body: StartIn, request: Request, user: UserDep, session: SessionDep) -> Conversation:
     ctx = learner_context(session, user)
@@ -118,6 +131,7 @@ def start(body: StartIn, request: Request, user: UserDep, session: SessionDep) -
     reply = ask(request, session, user, "chat", system_prompt(ctx, topic),
                 [{"role": "user", "parts": [{"text": OPENING}]}],
                 TURN_SCHEMA)
+    reply = _turn(request, reply)
     line = ChatMessage(user_id=user.id, conversation=conversation, role="tutor", chinese=str(reply.get("reply", ""))[:400],
                        pinyin=str(reply.get("reply_pinyin", ""))[:600], english=str(reply.get("reply_english", ""))[:600])
     if not line.chinese:
@@ -159,7 +173,8 @@ def say(conversation: str, body: SayIn, request: Request, user: UserDep, session
     if body.text.strip():
         parts.append({"text": body.text.strip()})
     contents.append({"role": "user", "parts": parts})
-    reply = ask(request, session, user, "chat", system_prompt(ctx, _topic(session, user, conversation)), contents, TURN_SCHEMA)
+    reply = _turn(request, ask(request, session, user, "chat", system_prompt(ctx, _topic(session, user, conversation)),
+                               contents, TURN_SCHEMA))
     heard = str(reply.get("heard", "")).strip() or body.text.strip()
     learner = ChatMessage(user_id=user.id, conversation=conversation, role="learner", chinese=heard[:400],
                           pinyin=str(reply.get("heard_pinyin", ""))[:600], english=str(reply.get("heard_english", ""))[:600],

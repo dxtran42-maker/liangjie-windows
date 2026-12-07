@@ -272,6 +272,8 @@ class AiCall(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # examples | chat | story | check
     kind: Mapped[str] = mapped_column(String(12))
+    # gemini | local (only Gemini requests count against the daily limit)
+    provider: Mapped[str] = mapped_column(String(8), default="gemini", server_default="gemini")
     ok: Mapped[bool] = mapped_column(default=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
 

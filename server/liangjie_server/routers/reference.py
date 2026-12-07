@@ -190,6 +190,8 @@ def generate_story(body: StoryIn, request: Request, user: UserDep, session: Sess
         + (f" Topic: {body.topic.strip()}." if body.topic.strip() else " Topic: this week's theme.")
     )
     reply = ask(request, session, user, "story", system, [{"role": "user", "parts": [{"text": "Please write today's story."}]}], STORY_SCHEMA)
+    if not isinstance(reply, dict):
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="The story came out garbled. Try again.")
     text = str(reply.get("text", "")).strip()
     if sum(1 for c in text if reference.HANZI.match(c)) < 20:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="The story came back empty. Try again.")

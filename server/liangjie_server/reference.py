@@ -178,3 +178,40 @@ def strokes() -> dict[str, dict]:
 @cache
 def readings() -> list[dict]:
     return json.loads((CONTENT / "readings.json").read_text(encoding="utf-8"))
+
+
+@cache
+def _hsk_pinyin() -> dict[str, str]:
+    """The course word list's readings (吗 ma, 看 kàn), which pick the right one of a character's several readings."""
+    import json
+
+    path = CONTENT / "vocabulary.json"
+    if not path.exists():
+        return {}
+    return {w["simplified"]: w["pinyin"] for w in json.loads(path.read_text("utf-8")) if w.get("pinyin")}
+
+
+_PUNCTUATION = str.maketrans({"。": ".", "，": ",", "！": "!", "？": "?", "：": ":", "；": ";", "、": ",", "“": '"', "”": '"'})
+
+
+def pinyin_for(text: str) -> str:
+    """Pinyin with tone marks, spaced by word, from CC-CEDICT: '我想吃面条。' -> 'wǒ xiǎng chī miàntiáo.'
+
+    Used for sentences from the small model on this PC, whose own pinyin can't be trusted.
+    Words with several readings take the most common one, so a tutor should still check.
+    """
+    words: list[str] = []
+    hsk = _hsk_pinyin()
+    for piece in segment(text):
+        entries = lookup(piece)
+        if piece in hsk:
+            words.append(hsk[piece])
+        elif entries:
+            words.append(numbered_to_marked(entries[0].pinyin_numbered.lower()))
+        elif HANZI.match(piece):
+            words.append(piece)
+        elif words and piece.strip() and not piece[0].isalnum():
+            words[-1] += piece.strip().translate(_PUNCTUATION)
+        elif piece.strip():
+            words.append(piece.strip().translate(_PUNCTUATION))
+    return " ".join(words)
