@@ -43,6 +43,11 @@ def main(model: str) -> None:
         with client.app.state.session_factory() as session:
             session.query(WordExample).filter(WordExample.word.in_(["苹果", "学校", "认识"])).delete()
             session.commit()
+        from liangjie_server.ollama import Ollama
+        from liangjie_server.routers.examples import SCHEMA, system_prompt
+
+        raw = Ollama().chat(model, system_prompt(1), [{"role": "user", "parts": [{"text": "Words: 苹果、学校、认识"}]}], SCHEMA)
+        print("\n== raw sentence reply:\n", raw)
         got = step("example sentences", lambda: client.post("/v1/examples", json={"words": ["苹果", "学校", "认识"], "generate": True}))
         written = sum(len(v) for v in got["examples"].values())
         print(f"\n{written} sentences kept for 3 words")

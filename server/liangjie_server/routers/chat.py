@@ -4,6 +4,7 @@ Without a key the app falls back to role-playing the course dialogues, which nee
 """
 
 import base64
+import re
 import uuid
 
 from fastapi import APIRouter, HTTPException, Request, status
@@ -111,11 +112,22 @@ def _out(conversation: str, lines: list[ChatMessage]) -> Conversation:
                                                      correction=l.correction) for l in lines])
 
 
-def _turn(request: Request, reply: object) -> dict:
+_ASIDE = re.compile(r"\s*[（(][^（）()]*[A-Za-z][^（）()]*[）)]")
+
+
+def _turn(request: Request, reply: object, typed: str = "") -> dict:
     """The reply as a dict, with pinyin from the dictionary when the small local model answered."""
     if not isinstance(reply, dict):
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="Lín lǎoshī's answer came out garbled. Try again.")
     reply = {k: str(v) if v is not None else "" for k, v in reply.items()}
+    # English asides belong in reply_english, not in the Chinese line (small models add them).
+    for field in ("reply", "reply_pinyin"):
+        if field in reply:
+            reply[field] = _ASIDE.sub("", reply[field]).strip()
+    # A typed answer is shown exactly as typed; only a recording needs the AI's transcript.
+    if typed and re.search(r"[\u4e00-\u9fff]", typed):
+        if reply.get("heard") != typed:
+            reply["heard"], reply["heard_pinyin"] = typed, pinyin_for(typed)
     if getattr(request.state, "ai_provider", "gemini") == "local":
         for field in ("heard", "reply"):
             if reply.get(field):
@@ -174,7 +186,7 @@ def say(conversation: str, body: SayIn, request: Request, user: UserDep, session
         parts.append({"text": body.text.strip()})
     contents.append({"role": "user", "parts": parts})
     reply = _turn(request, ask(request, session, user, "chat", system_prompt(ctx, _topic(session, user, conversation)),
-                               contents, TURN_SCHEMA))
+                               contents, TURN_SCHEMA), typed="" if body.audio_base64 else body.text.strip())
     heard = str(reply.get("heard", "")).strip() or body.text.strip()
     learner = ChatMessage(user_id=user.id, conversation=conversation, role="learner", chinese=heard[:400],
                           pinyin=str(reply.get("heard_pinyin", ""))[:600], english=str(reply.get("heard_english", ""))[:600],

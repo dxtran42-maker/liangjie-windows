@@ -176,3 +176,19 @@ def test_client_talks_to_ollama_over_http():
     assert Ollama("http://127.0.0.1:9").installed() is None
     with pytest.raises(OllamaError):
         Ollama("http://127.0.0.1:9").chat("m", "s", [])
+
+
+def test_typed_answers_stay_as_typed_and_english_asides_go(auth_client):
+    use(auth_client, reply={"heard": "你喜欢吃米饭", "reply": "好的！你呢？（And you?）", "reply_english": "OK! And you?"})
+    started = auth_client.post("/v1/chat", json={"topic": ""}).json()
+    lines = auth_client.post(f"/v1/chat/{started['id']}/say", json={"text": "我喜欢吃米饭。"}).json()["lines"]
+    assert lines[-2]["chinese"] == "我喜欢吃米饭。" and lines[-2]["pinyin"] == "wǒ xǐhuan chī mǐfàn."
+    assert lines[-1]["chinese"] == "好的！你呢？"
+
+
+def test_sentences_accept_an_object_reply(auth_client):
+    use(auth_client, reply={"words": [{"word": "吃", "sentences": [{"chinese": "我吃饭。", "pinyin": "", "english": "I eat."}]}]})
+    with auth_client.app.state.session_factory() as session:
+        session.query(WordExample).filter(WordExample.word == "吃").delete()
+        session.commit()
+    assert len(auth_client.post("/v1/examples", json={"words": ["吃"], "generate": True}).json()["examples"]["吃"]) == 1

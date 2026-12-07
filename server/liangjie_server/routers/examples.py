@@ -48,21 +48,27 @@ def _out(e: WordExample) -> Example:
                    highlight=[start, start + len(e.word)] if start >= 0 else None)
 
 
-SCHEMA = {
-    "type": "ARRAY",
-    "items": {
-        "type": "OBJECT",
-        "properties": {
-            "word": {"type": "STRING"},
-            "sentences": {"type": "ARRAY", "items": {
-                "type": "OBJECT",
-                "properties": {"chinese": {"type": "STRING"}, "pinyin": {"type": "STRING"}, "english": {"type": "STRING"}},
-                "required": ["chinese", "pinyin", "english"],
-            }},
-        },
-        "required": ["word", "sentences"],
+ITEM = {
+    "type": "OBJECT",
+    "properties": {
+        "word": {"type": "STRING"},
+        "sentences": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {"chinese": {"type": "STRING"}, "pinyin": {"type": "STRING"}, "english": {"type": "STRING"}},
+            "required": ["chinese", "pinyin", "english"],
+        }},
     },
+    "required": ["word", "sentences"],
 }
+# An object at the top (not a bare list): small local models follow it more reliably.
+SCHEMA = {"type": "OBJECT", "properties": {"words": {"type": "ARRAY", "items": ITEM}}, "required": ["words"]}
+
+
+def _items(reply: object) -> list:
+    """The per-word entries, whether the reply is {"words": [...]}, a bare list, or a single entry."""
+    if isinstance(reply, dict):
+        reply = reply.get("words", [reply] if "word" in reply else [])
+    return [item for item in reply if isinstance(item, dict)] if isinstance(reply, list) else []
 
 
 def system_prompt(level: int) -> str:
@@ -83,7 +89,7 @@ def generate_examples(request: Request, session, user, words: list[str], provide
     added = 0
     wanted = set(words)
     provider = getattr(request.state, "ai_provider", "gemini")
-    for item in reply if isinstance(reply, list) else []:
+    for item in _items(reply):
         word = str(item.get("word", "")).strip()
         if word not in wanted:
             continue
