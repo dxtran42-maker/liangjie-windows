@@ -12,3 +12,11 @@ describe("splitHighlight", () => {
     expect(splitHighlight({ chinese: "你好。", highlight: null })).toEqual(["你好。", "", ""]);
   });
 });
+
+describe("download progress", () => {
+  it("reads in gigabytes", async () => {
+    const { downloadProgress } = await import("./aiService");
+    expect(downloadProgress(1.5 * 1024 ** 3, 3.4 * 1024 ** 3)).toBe("1.5 of 3.4 GB");
+    expect(downloadProgress(0, 0)).toBe("starting…");
+  });
+});

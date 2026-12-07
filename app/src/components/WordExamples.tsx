@@ -1,6 +1,6 @@
 /**
  * Example sentences for a word: Chinese with the word highlighted, pinyin, English and audio.
- * Sentences come from Tatoeba or, when there are none and a Gemini key is set, Gemini writes
+ * Sentences come from Tatoeba or, when there are none, the AI tutor (the model on this PC or Gemini) writes
  * them once and the server keeps them.
  */
 import { useEffect, useState } from "react";

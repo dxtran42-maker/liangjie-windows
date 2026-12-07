@@ -4,7 +4,10 @@ import { useSession, useUser } from "../hooks/useSession";
 import { useApi } from "../hooks/useApi";
 import { changePassword, type StudySettings } from "../services/authService";
 import { createBackup, getBackups, revealInExplorer } from "../services/backupService";
-import { checkAiKey, getAiStatus, openWebPage, removeAiKey, saveAiKey } from "../services/aiService";
+import {
+  checkAiKey, downloadProgress, getAiStatus, getFillState, getLocalStatus, openWebPage, pullLocalModel, removeAiKey, saveAiKey, setFill,
+  type FillState, type LocalStatus,
+} from "../services/aiService";
 
 const LEVEL_NAMES = ["Beginner", "Advanced beginner", "Intermediate", "Advanced intermediate", "Advanced"];
 
@@ -233,58 +236,193 @@ function AiPanel() {
   const s = status.data;
   const chosenModel = model ?? s.model;
   const chosenLimit = limit ?? s.daily_limit;
+  const PROVIDERS = [
+    ["auto", "This PC first, Gemini as backup"],
+    ["local", "This PC only (free, private)"],
+    ["gemini", "Gemini only"],
+  ] as const;
 
   return (
     <div className="panel">
-      <h2>AI tutor (Google Gemini)</h2>
+      <h2>AI tutor</h2>
       <p className="muted small">
-        Conversation with Lín lǎoshī, AI-written stories and example sentences for rarer words use Gemini with your own key.
-        The key is kept in Windows Credential Manager on this PC only, and is sent only to Google.
+        Conversation with Lín lǎoshī, AI-written stories and example sentences for rarer words need an AI. The free one runs on
+        this PC with no key, no internet and no cost; Gemini (your own key) is quicker and a little more polished, and is the
+        one that can hear spoken answers.
       </p>
-      {s.has_key ? (
-        <p className="small">Key ending <strong>…{s.key_hint}</strong> is saved. Used today: {s.used_today} of {s.daily_limit} requests.</p>
-      ) : (
-        <form className="search-row" onSubmit={(e) => { e.preventDefault(); void run(async () => { await saveAiKey(key.trim()); setKey(""); return "Key saved. Press Test to check it."; }); }}>
-          <input className="search-input" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)}
-            placeholder="Paste your Gemini API key" aria-label="Gemini API key" />
-          <button type="submit" className="start" disabled={busy || key.trim().length < 20}>Save key</button>
-        </form>
+      <fieldset className="field">
+        <legend>Which AI answers</legend>
+        <div className="segmented" role="group">
+          {PROVIDERS.map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={s.provider === value} disabled={busy}
+              onClick={() => void run(async () => { await update({ settings: { ai_provider: value } }); return "Saved."; })}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {s.provider !== "gemini" && <LocalAiPanel onChange={() => setRound((r) => r + 1)} />}
+
+      {s.provider !== "local" && (
+        <>
+          <h3>Google Gemini {s.provider === "auto" ? "(optional backup)" : ""}</h3>
+          <p className="muted small">The key is kept in Windows Credential Manager on this PC only, and is sent only to Google.</p>
+          {s.has_key ? (
+            <p className="small">Key ending <strong>…{s.key_hint}</strong> is saved. Used today: {s.used_today} of {s.daily_limit} Gemini requests.</p>
+          ) : (
+            <form className="search-row" onSubmit={(e) => { e.preventDefault(); void run(async () => { await saveAiKey(key.trim()); setKey(""); return "Key saved. Press Test to check it."; }); }}>
+              <input className="search-input" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)}
+                placeholder="Paste your Gemini API key" aria-label="Gemini API key" />
+              <button type="submit" className="start" disabled={busy || key.trim().length < 20}>Save key</button>
+            </form>
+          )}
+          <div className="form-grid">
+            <label className="field">
+              <span>Model</span>
+              <select value={chosenModel} onChange={(e) => setModel(e.target.value)}>
+                {[...new Set([s.model, ...s.models])].map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <small>Flash is quick and cheap; Flash-Lite is cheaper still.</small>
+            </label>
+            <label className="field">
+              <span>Daily limit (Gemini requests)</span>
+              <input type="number" min={0} max={2000} value={chosenLimit} onChange={(e) => setLimit(Number(e.target.value))} />
+              <small>A guard against surprise bills. 0 turns Gemini off. The model on this PC has no limit.</small>
+            </label>
+          </div>
+          <p className="muted small">
+            Also set a spending cap for your key in Google AI Studio, so Google stops charging at a limit you choose.{" "}
+            <button type="button" className="link-button" onClick={() => void openWebPage("https://aistudio.google.com/")}>Open AI Studio</button>
+          </p>
+        </>
       )}
-      <div className="form-grid">
-        <label className="field">
-          <span>Model</span>
-          <select value={chosenModel} onChange={(e) => setModel(e.target.value)}>
-            {[...new Set([s.model, ...s.models])].map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-          <small>Flash is quick and cheap; Flash-Lite is cheaper still.</small>
-        </label>
-        <label className="field">
-          <span>Daily limit (requests)</span>
-          <input type="number" min={0} max={2000} value={chosenLimit} onChange={(e) => setLimit(Number(e.target.value))} />
-          <small>A guard against surprise bills. 0 turns AI off.</small>
-        </label>
-      </div>
-      <p className="muted small">
-        Also set a spending cap for your key in Google AI Studio, so Google stops charging at a limit you choose.{" "}
-        <button type="button" className="link-button" onClick={() => void openWebPage("https://aistudio.google.com/")}>Open AI Studio</button>
-      </p>
       {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
       <div className="form-actions">
         {(model !== null || limit !== null) && (
           <button type="button" className="start" disabled={busy}
             onClick={() => void run(async () => { await update({ settings: { ai_model: chosenModel, ai_daily_limit: chosenLimit } }); setModel(null); setLimit(null); return "Saved."; })}>
-            Save AI settings
+            Save Gemini settings
           </button>
         )}
-        {s.has_key && (
-          <>
-            <button type="button" className="secondary" disabled={busy} onClick={() => void run(async () => `Gemini answered: ${(await checkAiKey()).reply}`)}>
-              {busy ? "Working…" : "Test"}
-            </button>
-            <button type="button" className="link-button" disabled={busy} onClick={() => void run(async () => { await removeAiKey(); return "Key removed from this PC."; })}>Remove key</button>
-          </>
+        <button type="button" className="secondary" disabled={busy}
+          onClick={() => void run(async () => { const r = await checkAiKey(); return `${r.provider === "local" ? "The model on this PC" : "Gemini"} answered: ${r.reply}`; })}>
+          {busy ? "Working…" : "Test"}
+        </button>
+        {s.has_key && s.provider !== "local" && (
+          <button type="button" className="link-button" disabled={busy} onClick={() => void run(async () => { await removeAiKey(); return "Key removed from this PC."; })}>Remove key</button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Guided setup of the free model on this PC: install Ollama, download a model that suits the PC, fill in sentences. */
+function LocalAiPanel({ onChange }: { onChange: () => void }) {
+  const { update } = useSession();
+  const [local, setLocal] = useState<LocalStatus | null>(null);
+  const [fill, setFillState] = useState<FillState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  async function refresh() {
+    setChecking(true);
+    try {
+      const [l, f] = await Promise.all([getLocalStatus(), getFillState()]);
+      setLocal(l);
+      setFillState(f);
+      setError(null);
+    } catch (caught) {
+      setError(friendlyMessage(caught));
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  // While a download or the sentence fill runs, check on it every few seconds.
+  const active = Boolean(local?.pull?.running || fill?.running);
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => void refresh(), 2000);
+    return () => clearInterval(timer);
+  }, [active]);
+
+  async function act(action: () => Promise<unknown>) {
+    setError(null);
+    try {
+      await action();
+      await refresh();
+      onChange();
+    } catch (caught) {
+      setError(friendlyMessage(caught));
+    }
+  }
+
+  if (!local) return error ? <p className="form-error" role="alert">{error}</p> : <p className="muted small" role="status">Looking at this PC…</p>;
+
+  const pc = `This PC: ${Math.round(local.ram_gb)} GB memory${local.gpu ? `, ${local.gpu}${local.vram_gb ? ` (${local.vram_gb} GB)` : ""}` : ""}.`;
+  const pull = local.pull;
+  const choice = local.choices.find((c) => c.tag === local.chosen);
+
+  return (
+    <div className="local-ai">
+      <h3>Free AI on this PC</h3>
+      {!local.running ? (
+        <ol className="setup-steps small">
+          <li>
+            Install Ollama, the free program that runs the AI (about 1 GB).{" "}
+            <button type="button" className="link-button" onClick={() => void openWebPage(local.download_page)}>Open the Ollama download page</button>
+          </li>
+          <li>Run the installer, then start Ollama (it sits by the clock).</li>
+          <li>
+            <button type="button" className="secondary small" disabled={checking} onClick={() => void refresh()}>{checking ? "Checking…" : "Check again"}</button>
+          </li>
+        </ol>
+      ) : (
+        <>
+          <p className="small">Ollama is running. {pc}</p>
+          <label className="field">
+            <span>Model (Qwen, made for Chinese)</span>
+            <select value={local.chosen}
+              onChange={(e) => void act(() => update({ settings: { ai_local_model: e.target.value === local.recommended ? "" : e.target.value } }))}>
+              {local.choices.map((c) => (
+                <option key={c.tag} value={c.tag}>
+                  {c.label}{c.tag === local.recommended ? " · best for this PC" : ""}{c.installed ? " · downloaded" : ` · ${c.download}`}
+                </option>
+              ))}
+            </select>
+            {choice && <small>Needs {choice.needs}. Download {choice.download}, once.</small>}
+          </label>
+          {pull?.running ? (
+            <div className="small" role="status">
+              Downloading {pull.model}: {downloadProgress(pull.done, pull.total)}
+              <progress max={pull.total || 1} value={pull.done} style={{ display: "block", width: "100%" }} />
+            </div>
+          ) : local.chosen_installed ? (
+            <p className="form-saved small">{local.chosen} is ready. Press Test below to hear from it.</p>
+          ) : (
+            <div className="form-actions">
+              <button type="button" className="start" onClick={() => void act(() => pullLocalModel(local.chosen))}>Download {local.chosen}</button>
+              {pull?.error && <span className="form-error small">{pull.error}</span>}
+            </div>
+          )}
+          {local.chosen_installed && fill && (fill.remaining > 0 || fill.running) && (
+            <div className="small">
+              <p>
+                {fill.remaining.toLocaleString()} course words have no example sentence yet.
+                {fill.running ? ` Writing them now (${fill.added} sentences so far); you can keep studying.` : " The model on this PC can write them in the background, free. It takes some hours."}
+              </p>
+              <button type="button" className="secondary small" onClick={() => void act(() => setFill(!fill.running))}>
+                {fill.running ? "Pause" : "Write them in the background"}
+              </button>
+              {fill.error && <p className="form-error">{fill.error}</p>}
+            </div>
+          )}
+        </>
+      )}
+      {error && <p className="form-error small" role="alert">{error}</p>}
     </div>
   );
 }

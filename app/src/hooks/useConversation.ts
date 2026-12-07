@@ -31,7 +31,10 @@ export function useConversation() {
   }, [autoSpeak, voice]);
 
   const fail = useCallback((caught: unknown, fallback: ConversationState) => {
-    if (needsKey(caught)) {
+    // No AI set up at the start: offer the role-play instead. Mid-conversation (for example a
+    // recording the local model can't hear), keep the conversation and say why.
+    if (needsKey(caught) && fallback === "idle") {
+      setError(friendlyMessage(caught));
       setState("no-key");
       return;
     }

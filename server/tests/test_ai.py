@@ -37,7 +37,7 @@ def test_requests_need_a_key_and_respect_the_daily_limit(auth_client):
     assert auth_client.post("/v1/ai/check").status_code == 409
     auth_client.put("/v1/ai/key", json={"key": KEY})
     auth_client.patch("/v1/users/me", json={"settings": {"ai_daily_limit": 2}})
-    assert auth_client.post("/v1/ai/check").json() == {"reply": "你好"}
+    assert auth_client.post("/v1/ai/check").json() == {"reply": "你好", "provider": "gemini"}
     assert fake.calls[0]["key"] == KEY
     assert auth_client.post("/v1/ai/check").status_code == 200
     blocked = auth_client.post("/v1/ai/check")

@@ -12,6 +12,8 @@ export const studySettingsSchema = z.object({
   show_traditional: z.boolean(),
   ai_model: z.string().default("gemini-3.6-flash"),
   ai_daily_limit: z.number().int().default(100),
+  ai_provider: z.enum(["auto", "local", "gemini"]).default("auto"),
+  ai_local_model: z.string().default(""),
 });
 
 export const userSchema = z.object({
