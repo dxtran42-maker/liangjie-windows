@@ -210,7 +210,7 @@ def pinyin_for(text: str) -> str:
             words.append(numbered_to_marked(entries[0].pinyin_numbered.lower()))
         elif HANZI.match(piece):
             words.append(piece)
-        elif words and piece.strip() and not piece[0].isalnum():
+        elif words and piece.strip() and not piece.strip()[0].isalnum():
             words[-1] += piece.strip().translate(_PUNCTUATION)
         elif piece.strip():
             words.append(piece.strip().translate(_PUNCTUATION))
