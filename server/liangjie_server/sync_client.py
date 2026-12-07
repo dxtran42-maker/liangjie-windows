@@ -118,6 +118,7 @@ def connect(app: FastAPI, user: User, url: str, password: str, setup_code: str |
     if code != 200 or not isinstance(health, dict) or health.get("mode") != "cloud":
         raise CloudError("That address doesn't answer like a LiangJie cloud server. Check it in your Render dashboard.", 400)
     _, auth = send("GET", f"{url}/v1/auth/status", None, None)
+    fresh = False
     if isinstance(auth, dict) and not auth.get("has_users"):
         if not setup_code:
             raise CloudError("The cloud server has no account yet: enter the setup code you chose in Render.", 400)
@@ -125,6 +126,7 @@ def connect(app: FastAPI, user: User, url: str, password: str, setup_code: str |
                                                               "display_name": user.display_name, "setup_code": setup_code}, None)
         if code != 201:
             raise CloudError(_detail(body, "The cloud server refused the new account."), 400 if code < 500 else 502)
+        fresh = True
     else:
         code, body = send("POST", f"{url}/v1/auth/login", {"username": user.username, "password": password}, None)
         if code != 200:
@@ -136,9 +138,14 @@ def connect(app: FastAPI, user: User, url: str, password: str, setup_code: str |
     with app.state.session_factory() as session:
         previous = _meta(session).get("url")
         values: dict[str, Any] = {"url": url, "token_at": datetime.now(UTC).isoformat(), "last_error": "", "user_id": user.id}
-        if previous != url:
-            # A different cloud server: start from the beginning in both directions.
+        if previous != url or fresh:
+            # A different or empty cloud server: start from the beginning in both directions.
             values.update(cursor=0, pushed=0, last_sync_at="")
+        if fresh:
+            # An empty cloud server gets everything on this PC, including what once came from the cloud.
+            local = session.get(User, user.id)
+            if local is not None:
+                sync.mark_all_unsent(session, local)
         _save(session, **values)
 
 

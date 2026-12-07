@@ -11,7 +11,7 @@ server. It runs the same code as the server on your PC, in **cloud mode**:
 | New accounts | Any time | Once, with your setup code |
 | Wrong passwords | Sign-in pauses 15 minutes after 5 in a row | The same |
 | Daily AI requests | Your limit in Settings | Your limit, never above 150 |
-| Backups | Daily copy in the data folder | Your PC's copy, plus a weekly export (Stage 5) |
+| Backups | Daily copy in the data folder | Your PC's synced copy (and its daily backups); **Download my data** on the phone |
 
 It costs nothing. Neither Render nor Neon has a card on file, so reaching a
 free limit pauses the service until next month; it never charges you. The
@@ -96,6 +96,17 @@ Each device keeps a full copy and works offline. When they sync:
 
 The server tests check this with two simulated devices making random changes
 and syncing in random order; every run must end with identical data.
+
+## If the cloud copy is lost
+
+Your PC holds a full copy of everything, including what you did on the phone,
+and backs it up daily. To rebuild the cloud copy, create a new empty Neon
+database, put its address in Render (`LIANGJIE_DATABASE_URL`), and connect
+the PC again in **Settings > Cloud sync** with your setup code: the PC sends
+everything it has. Neon also keeps 6 hours of history for quick undo.
+
+(There is no backup to GitHub on purpose: this repository is public, so even
+an encrypted copy of your progress would be downloadable by anyone.)
 
 ## Changing a secret later
 

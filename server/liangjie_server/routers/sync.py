@@ -8,7 +8,7 @@ cloud server, see how sync is doing, and sync now.
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
 from .. import sync, sync_client
@@ -47,6 +47,23 @@ def exchange(body: SyncIn, user: UserDep, session: SessionDep) -> SyncOut:
         return SyncOut(cursor=body.cursor, more=False, changes=[], applied=applied, server_time=datetime.now().astimezone())
     changes, cursor, more = sync.changes_since(session, user, body.cursor)
     return SyncOut(cursor=cursor, more=more, changes=changes, applied=applied, server_time=datetime.now().astimezone())
+
+
+@router.get("/export")
+def export(user: UserDep, session: SessionDep) -> Response:
+    """Everything this learner has done, as one JSON file to keep."""
+    import json
+
+    records: list[dict[str, Any]] = []
+    since, more = -1, True
+    while more:
+        page, since, more = sync.changes_since(session, user, since, limit=5000)
+        records.extend(page)
+    stamp = datetime.now().astimezone()
+    body = {"app": "LiangJie", "format": 1, "exported_at": stamp.isoformat(), "username": user.username, "records": records}
+    name = f"liangjie-{user.username}-{stamp:%Y%m%d}.json"
+    return Response(json.dumps(body, ensure_ascii=False, indent=1), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
 # The PC's side --------------------------------------------------------------------

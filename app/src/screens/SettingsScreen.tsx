@@ -5,7 +5,7 @@ import { useSession, useUser } from "../hooks/useSession";
 import { useApi } from "../hooks/useApi";
 import { changePassword, type StudySettings } from "../services/authService";
 import { createBackup, getBackups, revealInExplorer } from "../services/backupService";
-import { connectCloud, disconnectCloud, getCloudStatus, sinceText, syncNow, type CloudStatus } from "../services/cloudService";
+import { connectCloud, disconnectCloud, downloadMyData, getCloudStatus, sinceText, syncNow, type CloudStatus } from "../services/cloudService";
 import {
   checkAiKey, downloadProgress, getAiStatus, getFillState, getLocalStatus, openWebPage, pullLocalModel, removeAiKey, saveAiKey, setFill,
   type FillState, type LocalStatus,
@@ -125,7 +125,14 @@ export function SettingsScreen() {
       <div className="panel">
         <h2>Account</h2>
         <p className="muted">Signed in as <strong>{user.username}</strong>.</p>
-        <button type="button" className="secondary" onClick={signOut}>Sign out</button>
+        <div className="form-actions">
+          <button type="button" className="secondary" onClick={signOut}>Sign out</button>
+          {IS_WEB && (
+            <button type="button" className="link-button" onClick={() => void downloadMyData().catch((e: unknown) => setError(friendlyMessage(e)))}>
+              Download my data
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

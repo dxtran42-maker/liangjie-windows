@@ -5,6 +5,7 @@ import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 import { useApi } from "../hooks/useApi";
 import { useUser } from "../hooks/useSession";
+import { padSize, useViewportWidth } from "../hooks/useViewportWidth";
 import { currentWeek, getLevel, getWeek } from "../services/curriculumService";
 import { getWritingSummary, recordAttempt, scoreWriting, type WritingScore } from "../services/practiceService";
 
@@ -15,6 +16,7 @@ const MODES: { id: WriteMode; label: string }[] = [
 ];
 
 export function WriteScreen() {
+  const pad = padSize(useViewportWidth());
   const user = useUser();
   const level = user.settings.current_level;
   const detail = useApi(() => getLevel(level), [level]);
@@ -90,7 +92,7 @@ export function WriteScreen() {
 
       <div className="write-layout">
         <div className="write-pad">
-          <HanziCanvas character={character} mode={mode} size={400} resetKey={resetKey}
+          <HanziCanvas character={character} mode={mode} size={pad} resetKey={resetKey}
             onStroke={setStroke} onComplete={(mistakes, strokes) => {
               setFinished(mistakes);
               setShape(null);

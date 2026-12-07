@@ -606,6 +606,11 @@ button.recording { animation: pulse 1s ease-in-out infinite alternate; }
   .start-row { flex-direction: column; align-items: stretch; }
   .deck-row { grid-template-columns: repeat(2, 1fr) !important; }
 
+  /* Writing: the square fits the screen, and a finger draws instead of scrolling. */
+  .write-layout { grid-template-columns: 1fr !important; }
+  .tianzige { touch-action: none; }
+  .heatmap-wrap { overflow-x: auto; }
+
   /* Rows of an input and a button stack. */
   .search-row, .story-form .story-row { flex-direction: column; align-items: stretch; }
   .search-row > *, .story-form .story-row > * { width: 100%; }

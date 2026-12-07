@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiRequest } from "../api/client";
+import { apiRequest, apiRequestBinary } from "../api/client";
 import { isoDateTime } from "../api/schemas";
 
 /** Cloud sync on the PC: the local server talks to the cloud server; the app only asks it to. */
@@ -48,4 +48,17 @@ export function sinceText(when: Date | null, now: Date = new Date()): string {
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
   return when.toLocaleString();
+}
+
+/** Everything this learner has done, as a JSON file the browser saves (phone app). */
+export async function downloadMyData(): Promise<void> {
+  const blob = await apiRequestBinary("/export", { expectType: "application/json", timeoutMs: 120_000 });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `liangjie-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

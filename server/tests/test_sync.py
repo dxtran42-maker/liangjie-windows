@@ -345,3 +345,51 @@ def test_replay_matches_live_reviews(world):
         sync.replay(session, row)
         session.commit()
     assert snapshot(pc)["cards"] == live
+
+
+def test_a_lost_cloud_server_is_rebuilt_from_the_pc(world, make_settings, make_database, tmp_path):
+    """Everything the PC holds goes to a new, empty cloud server, including what came from another device."""
+    hub, make_pc = world
+    pc, laptop = make_pc("pc"), make_pc("laptop")
+    connect(pc, first=True)
+    connect(laptop)
+    card = laptop.post("/v1/cards", json={"word_ids": words(laptop, 1)}).json()[0]
+    laptop.post(f"/v1/cards/{card['id']}/review", json={"rating": 3})
+    laptop.put("/v1/progress/weekly/1/1", json={"checked": [1], "note": "from the laptop"})
+    sync_now(laptop)
+    sync_now(pc)
+    before = snapshot(pc)
+    assert before["reviews"] and before["weekly"]
+
+    # The cloud database is lost: a new, empty server at a new address.
+    new_hub_app = create_app(make_settings(mode="cloud", jwt_secret=SECRET, setup_code=CODE, database_url=make_database(),
+                                           data_dir=str(tmp_path / "hub2")))
+    new_hub = TestClient(new_hub_app)
+
+    def transport(method, url, body, token):
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        response = new_hub.request(method, url[len("https://new.example.com"):], json=body, headers=headers)
+        return response.status_code, response.json() if response.content else None
+
+    pc.app.state.cloud_transport = transport
+    response = pc.post("/v1/cloud", json={"url": "https://new.example.com", "password": PASSWORD, "setup_code": CODE})
+    assert response.status_code == 200 and response.json()["last_error"] == ""
+    rebuilt = snapshot(new_hub)
+    assert rebuilt["reviews"] == before["reviews"] and rebuilt["cards"] == before["cards"] and rebuilt["weekly"] == before["weekly"]
+    new_hub_app.state.engine.dispose()
+
+
+def test_export_holds_everything_on_this_device(world):
+    hub, make_pc = world
+    pc, laptop = make_pc("pc"), make_pc("laptop")
+    connect(pc, first=True)
+    connect(laptop)
+    card = laptop.post("/v1/cards", json={"word_ids": words(laptop, 1)}).json()[0]
+    laptop.post(f"/v1/cards/{card['id']}/review", json={"rating": 4})
+    sync_now(laptop)
+    sync_now(pc)
+    response = pc.get("/v1/export")
+    assert response.status_code == 200 and "attachment" in response.headers["content-disposition"]
+    data = response.json()
+    types = {r["type"] for r in data["records"]}
+    assert data["app"] == "LiangJie" and {"user", "card", "review"} <= types  # the review came from the laptop

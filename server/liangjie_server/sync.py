@@ -162,9 +162,10 @@ def changes_since(session: Session, user: User, since: int, limit: int = PAGE) -
     """This user's records changed after change number ``since``, oldest first.
 
     Returns (changes, the last change number included, whether more remain).
-    Rows that arrived from the cloud (rev 0) are never included.
+    Rows that arrived from the cloud (rev 0) are left out, unless ``since`` is below 0
+    (a full export).
     """
-    low = max(since, 0)
+    low = since
     rows: list[tuple[int, int, dict[str, Any]]] = []  # (rev, order, change)
 
     def take(model, query, kind: str, render) -> None:  # type: ignore[no-untyped-def]
@@ -434,3 +435,23 @@ def _apply_deleted(session: Session, user: User, change: dict[str, Any], touched
     # Record the deletion with its original time (the delete above may already have made a tombstone).
     _tombstone(session, user.id, kind, key, 0 if session.info.get(REMOTE) is not None else _next_rev(session), when)
     return 1
+
+
+def mark_all_unsent(session: Session, user: User) -> int:
+    """Count every record on this PC as not yet sent, so a new, empty cloud server gets all of it.
+
+    Records that once came from the cloud (rev 0) would otherwise never be sent again;
+    this makes the PC's copy a full way to rebuild a lost cloud copy.
+    """
+    rev = _next_rev(session)
+    total = 0
+    for model in TRACKED:
+        if model is User:
+            continue
+        query = update(model).where(model.rev == 0)
+        if hasattr(model, "user_id"):
+            query = query.where(model.user_id == user.id)
+        total += session.execute(query.values(rev=rev).execution_options(synchronize_session=False)).rowcount or 0
+    if user.rev == 0:
+        user.rev = rev
+    return total
