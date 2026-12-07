@@ -129,12 +129,15 @@ def add_cards(body: AddCards, user: UserDep, session: SessionDep) -> list[CardOu
 
 
 @router.get("/due", response_model=list[CardOut])
-def due_cards(user: UserDep, session: SessionDep, limit: int = Query(50, ge=1, le=500)) -> list[CardOut]:
+def due_cards(user: UserDep, session: SessionDep, limit: int = Query(50, ge=1, le=500),
+              ahead_hours: int = Query(0, ge=0, le=96)) -> list[CardOut]:
+    """Cards due now; ``ahead_hours`` also lists those due soon, for the phone to keep offline."""
     now = datetime.now(UTC)
+    until = now + timedelta(hours=ahead_hours)
     rows = session.execute(
         select(Card, Vocabulary)
         .join(Vocabulary, and_(Vocabulary.id == Card.word_id))
-        .where(Card.user_id == user.id, Card.due_at <= now)
+        .where(Card.user_id == user.id, Card.due_at <= until)
         .order_by(Card.due_at, Card.id)
         .limit(limit)
     ).all()

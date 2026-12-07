@@ -546,3 +546,74 @@ button.recording { animation: pulse 1s ease-in-out infinite alternate; }
 .local-ai { border-top: 1px solid var(--ink-faint); margin-top: var(--space-3); padding-top: var(--space-3); }
 .local-ai h3, .panel h3 { font-size: 15px; margin: var(--space-3) 0 var(--space-2); }
 .setup-steps { padding-left: 1.4em; display: grid; gap: var(--space-2); }
+
+/* ---------------------------------------------------------------------------
+   Phone layout (the companion web app, and narrow windows): a tab bar at the
+   bottom instead of the sidebar, one column, thumb-sized controls.
+   --------------------------------------------------------------------------- */
+.tabbar, .more-sheet { display: none; }
+
+@media (max-width: 720px) {
+  html, body { overscroll-behavior-y: none; }
+  .shell { display: block; height: 100%; }
+  .sidebar { display: none; }
+  .main {
+    height: 100%;
+    padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4)
+      calc(72px + var(--space-4) + env(safe-area-inset-bottom));
+  }
+  .main-solo { padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom)); }
+  .status { margin-bottom: var(--space-4); font-size: 12px; }
+  .status[data-state="online"] { display: none; }
+
+  .tabbar {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--paper-sunken); border-top: 1px solid var(--ink-faint);
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-height: 52px; padding: 4px 0; border: 0; border-radius: var(--radius-small);
+    background: transparent; color: var(--ink-soft); font-size: 11px; cursor: pointer;
+  }
+  .tab-hanzi { font-family: var(--font-brush); font-size: 22px; line-height: 1.1; color: var(--ink-soft); }
+  .tab[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .tab[aria-current="page"] .tab-hanzi { color: var(--cinnabar); }
+
+  .more-sheet { display: block; position: fixed; inset: 0; z-index: 30; }
+  .more-backdrop { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / 0.28); }
+  .more-panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) calc(76px + env(safe-area-inset-bottom));
+    background: var(--paper-raised); border-radius: var(--radius) var(--radius) 0 0; box-shadow: var(--shadow);
+  }
+  .more-item {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+    min-height: 72px; justify-content: center; border: 1px solid var(--ink-faint);
+    border-radius: var(--radius-small); background: var(--paper); color: var(--ink); font-size: 13px;
+  }
+  .more-item[aria-current="page"] { border-color: var(--cinnabar); }
+  .more-item .nav-hanzi { width: auto; font-size: 24px; }
+
+  /* Today */
+  .hero { flex-wrap: wrap; gap: var(--space-2); }
+  .hero-hanzi { font-size: 52px; }
+  .blocks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr);
+            overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+  .block { scroll-snap-align: start; }
+  .start-row { flex-direction: column; align-items: stretch; }
+  .deck-row { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* Rows of an input and a button stack. */
+  .search-row, .story-form .story-row { flex-direction: column; align-items: stretch; }
+  .search-row > *, .story-form .story-row > * { width: 100%; }
+
+  /* One column everywhere; grids collapse. */
+  .form-grid, .lab-card, .level-path { grid-template-columns: 1fr !important; }
+  .tone-options { grid-template-columns: repeat(2, 1fr) !important; }
+  button, input, select, textarea { font-size: 16px; } /* no zoom-in on focus (iOS) */
+  .form-actions { flex-wrap: wrap; }
+  .form-actions > button { min-height: 44px; }
+}

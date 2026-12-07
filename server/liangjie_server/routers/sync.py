@@ -23,6 +23,8 @@ class SyncIn(BaseModel):
     cursor: int = Field(0, ge=0)
     # This device's changes since its last sync, in the shape sync.changes_since gives.
     changes: list[dict[str, Any]] = Field(default_factory=list, max_length=2000)
+    # The phone only sends (its reviews made offline); it reads everything else from the API.
+    pull: bool = True
 
 
 class SyncOut(BaseModel):
@@ -41,6 +43,8 @@ def exchange(body: SyncIn, user: UserDep, session: SessionDep) -> SyncOut:
         session.rollback()
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"A change could not be read: {error}") from error
     session.commit()
+    if not body.pull:
+        return SyncOut(cursor=body.cursor, more=False, changes=[], applied=applied, server_time=datetime.now().astimezone())
     changes, cursor, more = sync.changes_since(session, user, body.cursor)
     return SyncOut(cursor=cursor, more=more, changes=changes, applied=applied, server_time=datetime.now().astimezone())
 

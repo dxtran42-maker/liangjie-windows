@@ -6,6 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setTokenProvider } from "../api/client";
+import { IS_WEB } from "../api/config";
 import { HttpStatusError } from "../api/errors";
 import * as auth from "../services/authService";
 import { browserTokenStore, type TokenStore } from "../services/tokenStore";
@@ -37,7 +38,8 @@ setTokenProvider(() => token);
 export function SessionProvider({ children, store = defaultStore }: { children: ReactNode; store?: TokenStore }) {
   const [state, setState] = useState<SessionState>({ status: "restoring" });
 
-  const signedOut = useCallback(async () => {
+  const signedOut = useCallback(async (forget = false) => {
+    if (IS_WEB && forget) await auth.logout().catch(() => undefined);
     token = null;
     store.clear();
     setState({ status: "signedOut", hasUsers: null });
@@ -97,7 +99,7 @@ export function SessionProvider({ children, store = defaultStore }: { children: 
         accept(await auth.register(username, password, displayName), remember);
       },
       signOut() {
-        void signedOut();
+        void signedOut(true);
       },
       async update(patch) {
         const user = await auth.updateMe(patch);

@@ -1,0 +1,16 @@
+# The cloud image needs server/ and app/ (to build the phone app); nothing else.
+.git
+.github
+docs
+scripts
+**/__pycache__
+**/*.egg-info
+**/.pytest_cache
+server/tests
+server/packaging
+server/build
+server/dist
+app/node_modules
+app/dist
+app/dist-web
+app/src-tauri

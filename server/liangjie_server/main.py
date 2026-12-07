@@ -17,7 +17,8 @@ from . import sync, sync_client  # noqa: F401 - registers the change tracking
 from .routers import sync as sync_router
 from .routers import ai, auth, chat, backups, cards, curriculum, examples, health, practice, reference, sessions, tests, tts, users
 from .secrets import EnvStore, make_store
-from .security import LoginGuard, load_or_create_secret
+from .security import LoginGuard, create_token, load_or_create_secret, read_token, token_expiry
+from .web import mount_web_app
 from .ai import KEY_NAME
 
 
@@ -68,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         @app.middleware("http")
         async def security_headers(request, call_next):  # type: ignore[no-untyped-def]
             response = await call_next(request)
+            _slide_web_session(app, request, response)
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("X-Frame-Options", "DENY")
@@ -76,4 +78,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for router in (health.router, auth.router, users.router, curriculum.router, cards.router, reference.router, tts.router, sessions.router, practice.router, tests.router, backups.router, ai.router, examples.router, chat.router, sync_router.router):
         app.include_router(router, prefix="/v1")
+    if settings.cloud:
+        mount_web_app(app, settings)
     return app
+
+
+def _slide_web_session(app: FastAPI, request, response) -> None:  # type: ignore[no-untyped-def]
+    """Keep the phone app signed in while it is used: renew its cookie once a day."""
+    from .deps import web_token
+    from .routers.auth import set_session_cookie
+
+    token = web_token(request)
+    if not token or response.status_code >= 400 or "set-cookie" in response.headers:
+        return
+    days = app.state.settings.token_days
+    expiry = token_expiry(token, app.state.secret)
+    user_id = read_token(token, app.state.secret)
+    if expiry is None or user_id is None:
+        return
+    from datetime import UTC, datetime, timedelta
+
+    if expiry - datetime.now(UTC) < timedelta(days=days - 1):
+        fresh, _ = create_token(user_id, app.state.secret, days)
+        set_session_cookie(response, fresh, days)

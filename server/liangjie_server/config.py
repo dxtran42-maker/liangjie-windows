@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     # PC only: sync with the cloud server in the background once Cloud sync is connected.
     background_sync: bool = True
+    # Cloud only: the folder with the built phone app (index.html, assets, service worker),
+    # served from the server's own address. Empty: the server's packaged copy, if there is one.
+    web_dir: str = ""
     # Cloud only: the sign-in signing key, from the host's secret settings (never a file there).
     jwt_secret: str = ""
     # Cloud only: the Gemini key, from the host's secret settings. It never leaves the server.

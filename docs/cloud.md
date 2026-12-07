@@ -63,6 +63,24 @@ same username and password, then uploads your progress. After that the PC
 syncs by itself about 20 seconds after each change, every 5 minutes while
 LiangJie is open, and when you press **Sync now**.
 
+### 4. Put LiangJie on your phone
+
+Open the Render address in your phone's browser and sign in with your usual
+username and password.
+
+- **iPhone (Safari):** Share > **Add to Home Screen**. Use it from the Home
+  Screen icon: iPhone keeps an installed app's offline copy, but may clear a
+  plain Safari tab's after a week without use.
+- **Android (Chrome):** menu > **Install app** (or **Add to Home screen**).
+
+The app keeps the next three days of flashcards on the phone. Reviews you do
+with no signal are kept on the phone and sent as soon as it is back online;
+the screens you opened recently also work offline. Talk with Lín lǎoshī, AI
+stories and the dictionary search need a connection.
+
+The sign-in on the phone lives in a secure cookie that page scripts cannot
+read, and the server only accepts it from the app's own pages.
+
 ## How sync merges two devices
 
 Each device keeps a full copy and works offline. When they sync:
@@ -88,7 +106,7 @@ until your account exists on the cloud server.
 ## Running cloud mode locally (developers)
 
 ```
-docker build -t liangjie-cloud server
+docker build -f server/Dockerfile -t liangjie-cloud .
 docker run -p 10000:10000 -e LIANGJIE_DATABASE_URL=postgres://... \
   -e LIANGJIE_JWT_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(40))") \
   -e LIANGJIE_SETUP_CODE=dev liangjie-cloud

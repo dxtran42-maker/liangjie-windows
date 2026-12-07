@@ -1,10 +1,10 @@
 import hmac
 from datetime import UTC
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 
-from ..deps import SessionDep, UserDep
+from ..deps import COOKIE, SessionDep, UserDep, is_web
 from ..models import User
 from ..schemas import DEFAULT_SETTINGS, AuthStatus, Credentials, PasswordChange, Registration, StudySettings, TokenOut, UserOut
 from ..security import create_token, hash_password, verify_password
@@ -23,8 +23,19 @@ def user_out(user: User) -> UserOut:
     )
 
 
-def _token(request: Request, user: User) -> TokenOut:
-    token, expires_at = create_token(user.id, request.app.state.secret, request.app.state.settings.token_days)
+WEB_TOKEN = "cookie"  # what the phone app sees instead of the token, which stays in the cookie
+
+
+def set_session_cookie(response: Response, token: str, days: int) -> None:
+    response.set_cookie(COOKIE, token, max_age=days * 86400, httponly=True, secure=True, samesite="strict", path="/")
+
+
+def _token(request: Request, user: User, response: Response | None = None) -> TokenOut:
+    days = request.app.state.settings.token_days
+    token, expires_at = create_token(user.id, request.app.state.secret, days)
+    if response is not None and is_web(request):
+        set_session_cookie(response, token, days)
+        token = WEB_TOKEN
     return TokenOut(access_token=token, expires_at=expires_at, user=user_out(user))
 
 
@@ -47,7 +58,7 @@ def auth_status(request: Request, session: SessionDep) -> AuthStatus:
 
 
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def register(body: Registration, request: Request, session: SessionDep) -> TokenOut:
+def register(body: Registration, request: Request, response: Response, session: SessionDep) -> TokenOut:
     settings = request.app.state.settings
     if settings.cloud:
         if not _can_register(request, session):
@@ -69,11 +80,11 @@ def register(body: Registration, request: Request, session: SessionDep) -> Token
     )
     session.add(user)
     session.commit()
-    return _token(request, user)
+    return _token(request, user, response)
 
 
 @router.post("/login", response_model=TokenOut)
-def login(body: Credentials, request: Request, session: SessionDep) -> TokenOut:
+def login(body: Credentials, request: Request, response: Response, session: SessionDep) -> TokenOut:
     username = body.username.lower()
     guard = request.app.state.login_guard
     wait = guard.locked_for(username)
@@ -86,13 +97,19 @@ def login(body: Credentials, request: Request, session: SessionDep) -> TokenOut:
         guard.failed(username)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Wrong username or password.")
     guard.succeeded(username)
-    return _token(request, user)
+    return _token(request, user, response)
 
 
 @router.post("/refresh", response_model=TokenOut)
-def refresh(user: UserDep, request: Request) -> TokenOut:
+def refresh(user: UserDep, request: Request, response: Response) -> TokenOut:
     """Swap a valid sign-in for a fresh one, so daily use never times out."""
-    return _token(request, user)
+    return _token(request, user, response)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(response: Response) -> None:
+    """Forget the phone app's sign-in cookie. (The PC app simply forgets its token.)"""
+    response.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="strict")
 
 
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)

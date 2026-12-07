@@ -9,7 +9,7 @@
  *   3. the JSON body matches the given schema (otherwise DecodingError).
  */
 import type { z } from "zod";
-import { API_BASE_URL, REQUEST_TIMEOUT_MS } from "./config";
+import { API_BASE_URL, IS_WEB, REQUEST_TIMEOUT_MS, WEB_TOKEN } from "./config";
 import { DecodingError, HttpStatusError, NetworkError } from "./errors";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -93,7 +93,8 @@ async function send(
   const headers: Record<string, string> = { Accept: accept };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const token = tokenProvider();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (IS_WEB) headers["X-LiangJie-Web"] = "1"; // lets the cloud server accept the sign-in cookie
+  if (token && token !== WEB_TOKEN) headers.Authorization = `Bearer ${token}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -111,7 +112,9 @@ async function send(
     throw new NetworkError(
       timedOut
         ? `The server did not answer ${path} within ${timeoutMs / 1000} s.`
-        : `Could not reach the LiangJie server for ${path}. Is it running?`,
+        : IS_WEB
+          ? `You seem to be offline (${path}). What you do is kept and sent when you are back online.`
+          : `Could not reach the LiangJie server for ${path}. Is it running?`,
       cause,
     );
   } finally {

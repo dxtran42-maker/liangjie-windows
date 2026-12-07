@@ -58,14 +58,20 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t liangjie-cloud server
+      - run: docker build -f server/Dockerfile -t liangjie-cloud .
       - run: |
           docker run -d --name cloud --network host -m 512m -e PORT=10000 \
             -e LIANGJIE_DATABASE_URL=postgres://liangjie:liangjie@localhost:5432/postgres \
             -e LIANGJIE_JWT_SECRET=ci-only-signing-key-0123456789abcdefghij \
             liangjie-cloud
-          for i in $(seq 1 30); do curl -sf localhost:10000/v1/health && exit 0; sleep 2; done
-          docker logs cloud; exit 1
+          for i in $(seq 1 30); do curl -sf localhost:10000/v1/health && break; sleep 2; done
+          curl -sf localhost:10000/v1/health
+          # The phone app is served too, with its service worker and manifest.
+          curl -sf localhost:10000/ | grep -q '<div id="root">'
+          curl -sf localhost:10000/manifest.webmanifest | grep -q LiangJie
+          curl -sf localhost:10000/sw.js > /dev/null
+      - if: failure()
+        run: docker logs cloud
 
   app:
     runs-on: ubuntu-latest
@@ -82,3 +88,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build:web

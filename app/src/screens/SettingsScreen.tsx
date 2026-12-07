@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { IS_WEB } from "../api/config";
 import { friendlyMessage } from "../api/errors";
 import { useSession, useUser } from "../hooks/useSession";
 import { useApi } from "../hooks/useApi";
@@ -119,7 +120,7 @@ export function SettingsScreen() {
 
       <PasswordPanel />
 
-      <BackupPanel />
+      {!IS_WEB && <BackupPanel />}
 
       <div className="panel">
         <h2>Account</h2>
@@ -334,6 +335,30 @@ function AiPanel() {
 
   if (status.state !== "ready") return null;
   const s = status.data;
+  if (IS_WEB) {
+    // The phone uses Gemini through the cloud server, with the key kept in the host's settings.
+    return (
+      <div className="panel">
+        <h2>AI tutor</h2>
+        <p className="muted small">
+          On your phone, Lín lǎoshī and the AI stories use Gemini through your cloud server. The key stays in the
+          server's settings and never comes to this phone. The free model on your PC answers when you study there.
+        </p>
+        <p className="small">
+          {s.has_key ? <>Used today: {s.used_today} of {s.daily_limit} Gemini requests.</> : <>No Gemini key is set on the cloud server yet (Render dashboard, Environment).</>}
+        </p>
+        {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+        {s.has_key && (
+          <div className="form-actions">
+            <button type="button" className="secondary" disabled={busy}
+              onClick={() => void run(async () => `Gemini answered: ${(await checkAiKey()).reply}`)}>
+              {busy ? "Working…" : "Test"}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
   const chosenModel = model ?? s.model;
   const chosenLimit = limit ?? s.daily_limit;
   const PROVIDERS = [

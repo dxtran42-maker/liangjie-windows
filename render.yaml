@@ -8,7 +8,7 @@ services:
     plan: free
     # Pick the region nearest you, and create the Neon database in the matching region.
     region: oregon
-    dockerContext: ./server
+    dockerContext: .
     dockerfilePath: ./server/Dockerfile
     healthCheckPath: /v1/health
     autoDeployTrigger: checksPass

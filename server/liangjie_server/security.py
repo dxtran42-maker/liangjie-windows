@@ -71,3 +71,12 @@ def read_token(token: str, secret: str) -> int | None:
         return int(payload["sub"])
     except (jwt.PyJWTError, ValueError):
         return None
+
+
+def token_expiry(token: str, secret: str) -> datetime | None:
+    """When a valid token runs out; None when it isn't valid."""
+    try:
+        payload = jwt.decode(token, secret, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
+        return datetime.fromtimestamp(int(payload["exp"]), UTC)
+    except (jwt.PyJWTError, ValueError):
+        return None
