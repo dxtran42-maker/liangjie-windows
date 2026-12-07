@@ -57,20 +57,35 @@ def content_db(tmp_path_factory):
 
 
 @pytest.fixture
-def database_url(tmp_path, content_db):
-    """A fresh database for one test, with the course content in it."""
+def make_database(tmp_path, content_db):
+    """Makes fresh databases with the course content in them, one per call; removed after the test."""
+    made: list[str] = []
+
+    def make() -> str:
+        if POSTGRES:
+            name = f"liangjie_test_{uuid.uuid4().hex[:12]}"
+            with _admin_engine().connect() as connection:
+                connection.execute(text(f"CREATE DATABASE {name} TEMPLATE {content_db}"))
+            made.append(name)
+            return _database_url(name)
+        path = tmp_path / f"test-{len(made)}.db"
+        shutil.copy(content_db, path)
+        made.append(str(path))
+        return f"sqlite:///{path.as_posix()}"
+
+    yield make
     if POSTGRES:
-        name = f"liangjie_test_{uuid.uuid4().hex[:12]}"
         admin = _admin_engine()
         with admin.connect() as connection:
-            connection.execute(text(f"CREATE DATABASE {name} TEMPLATE {content_db}"))
-        yield _database_url(name)
-        with admin.connect() as connection:
-            connection.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
+            for name in made:
+                connection.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
         admin.dispose()
-        return
-    shutil.copy(content_db, tmp_path / "test.db")
-    yield f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
+
+
+@pytest.fixture
+def database_url(make_database):
+    """A fresh database for one test, with the course content in it."""
+    return make_database()
 
 
 @pytest.fixture

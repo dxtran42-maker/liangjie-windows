@@ -54,6 +54,31 @@ them into a chat.
 
 Render redeploys by itself after each change to `main` once the tests pass.
 
+### 3. Connect the PC
+
+In the Windows app open **Settings > Cloud sync**, enter the Render address
+(for example `liangjie-xxxx.onrender.com`), this PC's password, and the setup
+code. The first time, this creates your account on the cloud server with the
+same username and password, then uploads your progress. After that the PC
+syncs by itself about 20 seconds after each change, every 5 minutes while
+LiangJie is open, and when you press **Sync now**.
+
+## How sync merges two devices
+
+Each device keeps a full copy and works offline. When they sync:
+
+- Reviews, practice, test results, chats and AI stories from both devices are
+  kept; each has a unique id, so nothing is counted twice.
+- A card's schedule is worked out again from all its reviews in time order, so
+  every device ends up with the same due dates.
+- Deleting a card removes it everywhere; adding it again later brings it back.
+- Settings: the newest change wins, field by field. Weekly checklist and
+  note: the newest change wins. A day's session keeps the furthest progress
+  from either device.
+
+The server tests check this with two simulated devices making random changes
+and syncing in random order; every run must end with identical data.
+
 ## Changing a secret later
 
 Render dashboard > the `liangjie` service > **Environment**. Changing

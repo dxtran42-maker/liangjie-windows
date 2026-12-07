@@ -121,7 +121,7 @@ def add_cards(body: AddCards, user: UserDep, session: SessionDep) -> list[CardOu
     existing = {c.word_id: c for c in session.scalars(select(Card).where(Card.user_id == user.id, Card.word_id.in_(body.word_ids)))}
     cards = []
     for word_id in dict.fromkeys(body.word_ids):
-        card = existing.get(word_id) or Card(user_id=user.id, word_id=word_id, due_at=now)
+        card = existing.get(word_id) or Card(user_id=user.id, word_id=word_id, due_at=now, created_at=now)
         session.add(card)
         cards.append(card)
     session.commit()

@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from typing import Any
+from uuid import uuid4
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -9,6 +10,20 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 def utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+def new_uid() -> str:
+    return str(uuid4())
+
+
+def _uid() -> Mapped[str]:
+    """A unique id that is the same on every device, so synced records are never doubled."""
+    return mapped_column(String(36), default=new_uid, unique=True, index=True)
+
+
+def _rev() -> Mapped[int]:
+    """Change number, set on every insert or update (see sync.py). 0 = came from the cloud."""
+    return mapped_column(Integer, default=0, index=True)
 
 
 class Base(DeclarativeBase):
@@ -25,6 +40,9 @@ class User(Base):
     # Study settings: current_level, daily_minutes, pace_weeks, start_date, theme, avatar_size.
     settings: Mapped[dict[str, Any]] = mapped_column(default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # When each setting (and "display_name") last changed, so two devices merge field by field.
+    settings_stamps: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    rev: Mapped[int] = _rev()
 
 
 class Level(Base):
@@ -158,12 +176,15 @@ class Card(Base):
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, default=utcnow)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    rev: Mapped[int] = _rev()
 
 
 class ReviewLog(Base):
     __tablename__ = "review_log"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     card_id: Mapped[int] = mapped_column(ForeignKey("cards.id", ondelete="CASCADE"), index=True)
     rating: Mapped[int]
@@ -180,6 +201,7 @@ class StudySession(Base):
     __table_args__ = (UniqueConstraint("user_id", "day"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     day: Mapped[str] = mapped_column(String(10), index=True)  # local date, YYYY-MM-DD
     level: Mapped[int]
@@ -197,6 +219,7 @@ class WeeklyReview(Base):
     __table_args__ = (UniqueConstraint("user_id", "level", "week"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     level: Mapped[int]
     week: Mapped[int]
@@ -211,6 +234,8 @@ class PracticeAttempt(Base):
     __tablename__ = "practice_attempts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # writing | grammar | tone | speech
     kind: Mapped[str] = mapped_column(String(12), index=True)
@@ -234,6 +259,8 @@ class TestResult(Base):
     __test__ = False  # not a pytest class
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     level: Mapped[int]
     week: Mapped[int]
@@ -252,6 +279,8 @@ class WordExample(Base):
     __tablename__ = "word_examples"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     word: Mapped[str] = mapped_column(String(40), index=True)
     chinese: Mapped[str] = mapped_column(Text)
     pinyin: Mapped[str] = mapped_column(Text, default="")
@@ -269,6 +298,8 @@ class AiCall(Base):
     __tablename__ = "ai_calls"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # examples | chat | story | check
     kind: Mapped[str] = mapped_column(String(12))
@@ -284,6 +315,8 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     conversation: Mapped[str] = mapped_column(String(36), index=True)
     # learner | tutor
@@ -302,6 +335,8 @@ class GeneratedReading(Base):
     __tablename__ = "generated_readings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uid: Mapped[str] = _uid()
+    rev: Mapped[int] = _rev()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     level: Mapped[int]
     week: Mapped[int]
@@ -310,3 +345,37 @@ class GeneratedReading(Base):
     text: Mapped[str] = mapped_column(Text)
     english: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# Sync between the PC, the cloud and the phone (see sync.py) ---------------------
+
+class SyncCounter(Base):
+    """One row: the last change number handed out on this database."""
+
+    __tablename__ = "sync_counter"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    value: Mapped[int] = mapped_column(default=0)
+
+
+class SyncTombstone(Base):
+    """A record that was deleted, so the deletion reaches the other devices too."""
+
+    __tablename__ = "sync_tombstones"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    key: Mapped[str] = mapped_column(String(80))
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    rev: Mapped[int] = _rev()
+
+
+class SyncMeta(Base):
+    """The PC's side of Cloud sync: the cloud address, how far it has synced, the last result."""
+
+    __tablename__ = "sync_meta"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, default="")

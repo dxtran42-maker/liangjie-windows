@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     secret_store: str = "keyring"
     # Ollama, which runs the free local AI model on this PC (never used in the cloud).
     ollama_url: str = "http://127.0.0.1:11434"
+    # PC only: sync with the cloud server in the background once Cloud sync is connected.
+    background_sync: bool = True
     # Cloud only: the sign-in signing key, from the host's secret settings (never a file there).
     jwt_secret: str = ""
     # Cloud only: the Gemini key, from the host's secret settings. It never leaves the server.
