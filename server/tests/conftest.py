@@ -22,6 +22,8 @@ from liangjie_server.main import create_app
 
 POSTGRES = os.environ.get("LIANGJIE_TEST_POSTGRES", "")
 TEMPLATE = "liangjie_test_seed"
+# Nothing listens here, so tests never reach a real Ollama.
+OLLAMA_OFF = "http://127.0.0.1:9"
 
 
 def _admin_engine():
@@ -41,14 +43,14 @@ def content_db(tmp_path_factory):
         with admin.connect() as connection:
             connection.execute(text(f"DROP DATABASE IF EXISTS {TEMPLATE} WITH (FORCE)"))
             connection.execute(text(f"CREATE DATABASE {TEMPLATE}"))
-        settings = Settings(database_url=_database_url(TEMPLATE), data_dir=str(folder), secret_store="memory", auto_backup=False)
+        settings = Settings(database_url=_database_url(TEMPLATE), data_dir=str(folder), secret_store="memory", auto_backup=False, ollama_url=OLLAMA_OFF)
         create_app(settings).state.engine.dispose()
         yield TEMPLATE
         with admin.connect() as connection:
             connection.execute(text(f"DROP DATABASE IF EXISTS {TEMPLATE} WITH (FORCE)"))
         admin.dispose()
         return
-    settings = Settings(database_url=f"sqlite:///{(folder / 'seed.db').as_posix()}", data_dir=str(folder), secret_store="memory")
+    settings = Settings(database_url=f"sqlite:///{(folder / 'seed.db').as_posix()}", data_dir=str(folder), secret_store="memory", ollama_url=OLLAMA_OFF)
     app = create_app(settings)
     app.state.engine.dispose()
     yield folder / "seed.db"

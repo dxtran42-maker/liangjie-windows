@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     auto_backup: bool = True
     # Where secrets such as the Gemini key live: keyring (Windows Credential Manager), file or memory.
     secret_store: str = "keyring"
+    # Ollama, which runs the free local AI model on this PC (never used in the cloud).
+    ollama_url: str = "http://127.0.0.1:11434"
     # Cloud only: the sign-in signing key, from the host's secret settings (never a file there).
     jwt_secret: str = ""
     # Cloud only: the Gemini key, from the host's secret settings. It never leaves the server.

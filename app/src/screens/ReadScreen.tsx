@@ -37,7 +37,7 @@ function ReadingList({ onOpen }: { onOpen: (id: string) => void }) {
       <p className="muted">Short texts built from the words you have met. Click any word to see it.</p>
       <form className="panel story-form" onSubmit={(e) => void write(e)}>
         <h2>A new story, just for you</h2>
-        <p className="muted small">Lín lǎoshī asks Gemini for a story at your level and week, using the words you know.</p>
+        <p className="muted small">Lín lǎoshī writes a story at your level and week, using the words you know.</p>
         <div className="search-row">
           <input className="search-input" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} disabled={busy}
             placeholder="Topic (optional), for example: a rainy day, my cat, a trip to the market" aria-label="Story topic" />

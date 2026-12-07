@@ -541,3 +541,8 @@ button.recording { animation: pulse 1s ease-in-out infinite alternate; }
 .story-form h2 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { button.recording { animation: none; } }
 .shape-score { margin: 8px 0 0; font-size: 0.95rem; }
+
+/* Free AI on this PC (Settings) */
+.local-ai { border-top: 1px solid var(--ink-faint); margin-top: var(--space-3); padding-top: var(--space-3); }
+.local-ai h3, .panel h3 { font-size: 15px; margin: var(--space-3) 0 var(--space-2); }
+.setup-steps { padding-left: 1.4em; display: grid; gap: var(--space-2); }

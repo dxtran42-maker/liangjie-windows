@@ -15,6 +15,8 @@ DEFAULT_SETTINGS = {
     "show_traditional": False,
     "ai_model": "gemini-3.6-flash",
     "ai_daily_limit": 100,
+    "ai_provider": "auto",
+    "ai_local_model": "",
 }
 
 
@@ -30,6 +32,10 @@ class StudySettings(BaseModel):
     # Gemini model and the most AI requests allowed in a day (a guard against surprise bills).
     ai_model: str = Field("gemini-3.6-flash", max_length=60, pattern=r"^[a-z0-9.\-]+$")
     ai_daily_limit: int = Field(100, ge=0, le=2000)
+    # auto: the model on this PC first, Gemini as the backup. local: this PC only. gemini: Gemini only.
+    ai_provider: Literal["auto", "local", "gemini"] = "auto"
+    # Ollama model tag; empty means the one that suits this PC.
+    ai_local_model: str = Field("", max_length=60, pattern=r"^[a-z0-9.:\-]*$")
 
 
 class StudySettingsPatch(BaseModel):
@@ -42,6 +48,8 @@ class StudySettingsPatch(BaseModel):
     show_traditional: bool | None = None
     ai_model: str | None = Field(None, max_length=60, pattern=r"^[a-z0-9.\-]+$")
     ai_daily_limit: int | None = Field(None, ge=0, le=2000)
+    ai_provider: Literal["auto", "local", "gemini"] | None = None
+    ai_local_model: str | None = Field(None, max_length=60, pattern=r"^[a-z0-9.:\-]*$")
 
 
 class UserOut(BaseModel):

@@ -1,5 +1,5 @@
 /**
- * Talk with Lín lǎoshī. With a Gemini key she holds a real conversation at your level,
+ * Talk with Lín lǎoshī. With the free model on this PC (or a Gemini key) she holds a real conversation at your level,
  * typed or spoken, and gently corrects you. Without one (or offline) you role-play the
  * course dialogues with her instead.
  */
@@ -47,7 +47,7 @@ function Chat({ onRolePlay }: { onRolePlay: () => void }) {
   if (talk.state === "no-key") {
     return (
       <TutorSays mood="calm" size={user.settings.avatar_size}>
-        To chat freely I need your Gemini key: add it in Settings under "AI tutor". Meanwhile, we can role-play the course dialogues.{" "}
+        To chat freely I need an AI to think with: in Settings under "AI tutor", download the free model for this PC (or add a Gemini key). {talk.error ? <><br /><span className="muted small">{talk.error}</span><br /></> : null}Meanwhile, we can role-play the course dialogues.{" "}
         <button type="button" className="link-button" onClick={onRolePlay}>Role-play a dialogue</button>
       </TutorSays>
     );

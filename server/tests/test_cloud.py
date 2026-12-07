@@ -146,3 +146,14 @@ def test_pc_keeps_open_registration_and_editable_key(auth_client):
 )
 def test_host_database_addresses_are_normalised(given, expected):
     assert normalise_url(given) == expected
+
+
+def test_the_cloud_always_uses_gemini(cloud):
+    token = _register(cloud, setup_code=CODE).json()["access_token"]
+    cloud.headers["Authorization"] = f"Bearer {token}"
+    # The PC's choice of the local model syncs to the cloud, which has no Ollama.
+    cloud.patch("/v1/users/me", json={"settings": {"ai_provider": "local"}})
+    assert cloud.get("/v1/ai/status").json()["provider"] == "gemini"
+    fake = FakeGemini()
+    cloud.app.state.gemini = fake
+    assert cloud.post("/v1/ai/check").status_code == 200 and fake.keys == [KEY]
