@@ -1,3 +1,4 @@
+import pytest
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -59,6 +60,8 @@ def test_unknown_checkpoint(auth_client):
 
 def test_backups(auth_client, tmp_path):
     engine = auth_client.app.state.engine
+    if engine.dialect.name != "sqlite":
+        pytest.skip("Backup files are for the PC's SQLite database; the cloud copy is backed up by export.")
     first = make_backup(engine, tmp_path)
     assert first is not None and first.exists() and first.stat().st_size > 0
     assert backup_if_due(engine, tmp_path) is None  # one made just now

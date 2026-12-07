@@ -1,0 +1,29 @@
+# Render Blueprint for the LiangJie cloud server (free plan, no card needed).
+# Set up once from the Render dashboard: New > Blueprint > this repository.
+# See docs/cloud.md for the step-by-step guide.
+services:
+  - type: web
+    name: liangjie
+    runtime: docker
+    plan: free
+    # Pick the region nearest you, and create the Neon database in the matching region.
+    region: oregon
+    dockerContext: ./server
+    dockerfilePath: ./server/Dockerfile
+    healthCheckPath: /v1/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: LIANGJIE_MODE
+        value: cloud
+      # Random sign-in signing key, made by Render. Changing it signs every device out.
+      - key: LIANGJIE_JWT_SECRET
+        generateValue: true
+      # The Neon connection string (Neon dashboard > Connect). Entered in Render, never in chat.
+      - key: LIANGJIE_DATABASE_URL
+        sync: false
+      # A passphrase you choose; you type it once when you turn on Cloud sync.
+      - key: LIANGJIE_SETUP_CODE
+        sync: false
+      # Your Gemini key, for Talk and stories on the phone. Entered in Render, never in chat.
+      - key: LIANGJIE_GEMINI_API_KEY
+        sync: false

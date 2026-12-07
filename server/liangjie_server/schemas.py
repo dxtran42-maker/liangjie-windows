@@ -64,6 +64,8 @@ class Credentials(BaseModel):
 
 class Registration(Credentials):
     display_name: str = Field(min_length=1, max_length=80)
+    # Cloud only: the code set in the host's settings, needed to create the one account.
+    setup_code: str | None = Field(None, max_length=200)
 
 
 class PasswordChange(BaseModel):
@@ -80,6 +82,10 @@ class TokenOut(BaseModel):
 
 class AuthStatus(BaseModel):
     has_users: bool
+    # Whether a new account can be created here (always on the PC; on the cloud
+    # server only once, with the setup code).
+    can_register: bool = True
+    cloud: bool = False
 
 
 class _Orm(BaseModel):

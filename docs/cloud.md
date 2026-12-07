@@ -1,0 +1,74 @@
+# The LiangJie cloud server
+
+The phone app and the Windows app share one account through a small cloud
+server. It runs the same code as the server on your PC, in **cloud mode**:
+
+| | PC server | Cloud server |
+| --- | --- | --- |
+| Database | SQLite in `%LOCALAPPDATA%\LiangJie` | Postgres on Neon (free) |
+| Sign-in key | `signing.key` in the data folder | `LIANGJIE_JWT_SECRET`, made by Render |
+| Gemini key | Windows Credential Manager, set in Settings | `LIANGJIE_GEMINI_API_KEY` in Render, read-only |
+| New accounts | Any time | Once, with your setup code |
+| Wrong passwords | Sign-in pauses 15 minutes after 5 in a row | The same |
+| Daily AI requests | Your limit in Settings | Your limit, never above 150 |
+| Backups | Daily copy in the data folder | Your PC's copy, plus a weekly export (Stage 5) |
+
+It costs nothing. Neither Render nor Neon has a card on file, so reaching a
+free limit pauses the service until next month; it never charges you. The
+free server sleeps after 15 minutes without use and takes about a minute to
+wake; the phone app opens from its own cache meanwhile.
+
+## One-time setup (about 20 minutes)
+
+You enter every secret yourself in the Render and Neon dashboards. Never paste
+them into a chat.
+
+### 1. Database on Neon
+
+1. Go to [neon.com](https://neon.com) and choose **Sign up > Continue with
+   GitHub**. Stay on the **Free** plan; do not add a card.
+2. Create a project named `liangjie`, Postgres 16 or newer. Pick the region
+   that matches the Render region below (for example **AWS US West 2 (Oregon)**
+   with Render's `oregon`, or **AWS Asia Pacific 1 (Singapore)** with
+   `singapore`).
+3. On the project dashboard choose **Connect**, turn **Connection pooling
+   off**, and copy the connection string. It starts with `postgresql://` and
+   ends with `?sslmode=require`. Keep the tab open for step 2.
+
+### 2. Server on Render
+
+1. Go to [render.com](https://render.com) and sign up with **GitHub**. Do not
+   add a card.
+2. Allow Render to see the `liangjie-windows` repository when GitHub asks.
+3. Choose **New > Blueprint**, pick the repository, and Render reads
+   `render.yaml`. (To use another region, change `region:` in that file
+   first; it cannot be changed later.)
+4. Render asks for three values:
+   - `LIANGJIE_DATABASE_URL`: the Neon connection string from step 1.
+   - `LIANGJIE_SETUP_CODE`: a passphrase you make up, at least four words.
+     You type it once in the Windows app when you turn on Cloud sync.
+   - `LIANGJIE_GEMINI_API_KEY`: your Gemini key from Google AI Studio.
+5. Choose **Apply**. The first build takes a few minutes. When it is live,
+   open `https://<your-service>.onrender.com/v1/health`; it should show
+   `"mode":"cloud"` and `"database":"ok"`.
+
+Render redeploys by itself after each change to `main` once the tests pass.
+
+## Changing a secret later
+
+Render dashboard > the `liangjie` service > **Environment**. Changing
+`LIANGJIE_JWT_SECRET` signs every device out. The setup code only matters
+until your account exists on the cloud server.
+
+## Running cloud mode locally (developers)
+
+```
+docker build -t liangjie-cloud server
+docker run -p 10000:10000 -e LIANGJIE_DATABASE_URL=postgres://... \
+  -e LIANGJIE_JWT_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(40))") \
+  -e LIANGJIE_SETUP_CODE=dev liangjie-cloud
+```
+
+To run the server tests on Postgres as well as SQLite, set
+`LIANGJIE_TEST_POSTGRES=postgresql://user:pass@localhost/postgres` before
+`pytest`.

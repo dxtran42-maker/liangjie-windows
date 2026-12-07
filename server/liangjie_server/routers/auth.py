@@ -1,3 +1,4 @@
+import hmac
 from datetime import UTC
 
 from fastapi import APIRouter, HTTPException, Request, status
@@ -27,13 +28,36 @@ def _token(request: Request, user: User) -> TokenOut:
     return TokenOut(access_token=token, expires_at=expires_at, user=user_out(user))
 
 
+def _has_users(session) -> bool:
+    return (session.scalar(select(func.count(User.id))) or 0) > 0
+
+
+def _can_register(request: Request, session) -> bool:
+    settings = request.app.state.settings
+    if not settings.cloud:
+        return True
+    # The cloud server holds one learner's account and is on the open internet.
+    return bool(settings.setup_code) and not _has_users(session)
+
+
 @router.get("/status", response_model=AuthStatus)
-def auth_status(session: SessionDep) -> AuthStatus:
-    return AuthStatus(has_users=(session.scalar(select(func.count(User.id))) or 0) > 0)
+def auth_status(request: Request, session: SessionDep) -> AuthStatus:
+    return AuthStatus(has_users=_has_users(session), can_register=_can_register(request, session),
+                      cloud=request.app.state.settings.cloud)
 
 
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(body: Registration, request: Request, session: SessionDep) -> TokenOut:
+    settings = request.app.state.settings
+    if settings.cloud:
+        if not _can_register(request, session):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail="This server does not take new accounts.")
+        guard = request.app.state.login_guard
+        if guard.locked_for("#setup"):
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many wrong setup codes. Wait 15 minutes and try again.")
+        if not hmac.compare_digest((body.setup_code or "").encode(), settings.setup_code.encode()):
+            guard.failed("#setup")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail="The setup code is wrong.")
     username = body.username.lower()
     if session.scalar(select(User).where(User.username == username)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="That username is taken.")
@@ -50,9 +74,18 @@ def register(body: Registration, request: Request, session: SessionDep) -> Token
 
 @router.post("/login", response_model=TokenOut)
 def login(body: Credentials, request: Request, session: SessionDep) -> TokenOut:
-    user = session.scalar(select(User).where(User.username == body.username.lower()))
+    username = body.username.lower()
+    guard = request.app.state.login_guard
+    wait = guard.locked_for(username)
+    if wait:
+        minutes = (wait + 59) // 60
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, headers={"Retry-After": str(wait)},
+                            detail=f"Too many wrong passwords. Try again in {minutes} minute{'s' if minutes != 1 else ''}.")
+    user = session.scalar(select(User).where(User.username == username))
     if user is None or not verify_password(body.password, user.password_hash):
+        guard.failed(username)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Wrong username or password.")
+    guard.succeeded(username)
     return _token(request, user)
 
 

@@ -10,12 +10,15 @@ from .content_import import import_content
 from .db import make_engine, run_migrations
 from .backup import backup_if_due
 from .routers import ai, auth, chat, backups, cards, curriculum, examples, health, practice, reference, sessions, tests, tts, users
-from .secrets import make_store
-from .security import load_or_create_secret
+from .secrets import EnvStore, make_store
+from .security import LoginGuard, load_or_create_secret
+from .ai import KEY_NAME
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if settings.cloud and len(settings.jwt_secret) < 32:
+        raise RuntimeError("Cloud mode needs LIANGJIE_JWT_SECRET, at least 32 characters, in the host's secret settings.")
     database_url = settings.resolved_database_url()
 
     run_migrations(database_url)
@@ -29,9 +32,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = session_factory
-    app.state.secret = load_or_create_secret(settings.resolved_data_dir())
-    app.state.secrets = make_store(settings.secret_store, settings.resolved_data_dir())
-    if settings.auto_backup:
+    if settings.cloud:
+        app.state.secret = settings.jwt_secret
+        app.state.secrets = EnvStore({KEY_NAME: settings.gemini_api_key})
+    else:
+        app.state.secret = load_or_create_secret(settings.resolved_data_dir())
+        app.state.secrets = make_store(settings.secret_store, settings.resolved_data_dir())
+    app.state.login_guard = LoginGuard(settings.login_attempts, settings.login_lock_minutes)
+    if settings.auto_backup and not settings.cloud:
         backup_if_due(engine, settings.resolved_data_dir())
 
     app.add_middleware(
@@ -40,6 +48,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    if settings.cloud:
+
+        @app.middleware("http")
+        async def security_headers(request, call_next):  # type: ignore[no-untyped-def]
+            response = await call_next(request)
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+            response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault("Referrer-Policy", "same-origin")
+            return response
 
     for router in (health.router, auth.router, users.router, curriculum.router, cards.router, reference.router, tts.router, sessions.router, practice.router, tests.router, backups.router, ai.router, examples.router, chat.router):
         app.include_router(router, prefix="/v1")

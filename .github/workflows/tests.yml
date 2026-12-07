@@ -19,6 +19,54 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: python -m pytest -q
 
+  server-postgres:
+    # The same tests against Postgres, the database the cloud server uses.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: liangjie
+          POSTGRES_PASSWORD: liangjie
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      LIANGJIE_TEST_POSTGRES: postgresql://liangjie:liangjie@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cloud]"
+      - run: python -m pytest -q
+
+  cloud-image:
+    # The cloud server's container builds and answers its health check.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: liangjie
+          POSTGRES_PASSWORD: liangjie
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t liangjie-cloud server
+      - run: |
+          docker run -d --name cloud --network host -m 512m -e PORT=10000 \
+            -e LIANGJIE_DATABASE_URL=postgres://liangjie:liangjie@localhost:5432/postgres \
+            -e LIANGJIE_JWT_SECRET=ci-only-signing-key-0123456789abcdefghij \
+            liangjie-cloud
+          for i in $(seq 1 30); do curl -sf localhost:10000/v1/health && exit 0; sleep 2; done
+          docker logs cloud; exit 1
+
   app:
     runs-on: ubuntu-latest
     defaults:

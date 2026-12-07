@@ -23,6 +23,13 @@ def used_today(session: Session, user: User) -> int:
     return session.scalar(select(func.count(AiCall.id)).where(AiCall.user_id == user.id, AiCall.at >= start_of_today())) or 0
 
 
+def daily_limit(request: Request, user: User) -> int:
+    """The learner's own daily limit; in the cloud never above the server's ceiling."""
+    limit = int(user_settings(user)["ai_daily_limit"])
+    settings = request.app.state.settings
+    return min(limit, settings.ai_daily_cap) if settings.cloud else limit
+
+
 def get_key(request: Request) -> str | None:
     return request.app.state.secrets.get(KEY_NAME)
 
@@ -38,7 +45,7 @@ def ask(request: Request, session: Session, user: User, kind: str, system: str, 
     if not key:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Add your Gemini key in Settings to use this.")
     settings = user_settings(user)
-    limit = int(settings["ai_daily_limit"])
+    limit = daily_limit(request, user)
     if used_today(session, user) >= limit:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             detail=f"You have used today's {limit} AI requests. Change the limit in Settings, or carry on tomorrow.")
