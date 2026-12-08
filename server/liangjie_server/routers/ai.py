@@ -7,10 +7,11 @@ from pydantic import BaseModel, Field
 from typing import Literal
 
 from .. import gemini, machine
-from ..ai import KEY_NAME, ask, get_key, local_client, local_model, used_today
+from ..ai import KEY_NAME, ask, daily_limit, get_key, local_client, local_model, provider_for, used_today
 from ..ollama import DOWNLOAD_PAGE, PullJob, same_model
 from ..deps import SessionDep, UserDep
 from ..progress import user_settings
+from ..secrets import ReadOnlyError
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -19,6 +20,8 @@ class AiStatus(BaseModel):
     has_key: bool
     # The last four characters, so the learner can tell which key is stored.
     key_hint: str | None
+    # False on the cloud server, where the key lives in the host's settings.
+    key_editable: bool
     model: str
     models: list[str]
     daily_limit: int
@@ -34,9 +37,14 @@ class KeyIn(BaseModel):
 def _status(request: Request, session, user) -> AiStatus:
     key = get_key(request)
     settings = user_settings(user)
-    return AiStatus(has_key=bool(key), key_hint=key[-4:] if key else None, model=settings["ai_model"], models=gemini.MODELS,
-                    daily_limit=int(settings["ai_daily_limit"]), used_today=used_today(session, user),
-                    provider=settings.get("ai_provider", "auto"), local_model=local_model(user))
+    cloud = request.app.state.settings.cloud
+    return AiStatus(has_key=bool(key), key_hint=key[-4:] if key else None, key_editable=not cloud,
+                    model=settings["ai_model"], models=gemini.MODELS,
+                    daily_limit=daily_limit(request, user), used_today=used_today(session, user),
+                    provider=provider_for(request, user), local_model="" if cloud else local_model(user))
+
+
+_READ_ONLY = HTTPException(status.HTTP_403_FORBIDDEN, detail="On the cloud server the Gemini key is set in the host's settings.")
 
 
 @router.get("/status", response_model=AiStatus)
@@ -46,13 +54,19 @@ def ai_status(request: Request, user: UserDep, session: SessionDep) -> AiStatus:
 
 @router.put("/key", response_model=AiStatus)
 def set_key(body: KeyIn, request: Request, user: UserDep, session: SessionDep) -> AiStatus:
-    request.app.state.secrets.set(KEY_NAME, body.key.strip())
+    try:
+        request.app.state.secrets.set(KEY_NAME, body.key.strip())
+    except ReadOnlyError:
+        raise _READ_ONLY from None
     return _status(request, session, user)
 
 
 @router.delete("/key", status_code=status.HTTP_204_NO_CONTENT)
 def delete_key(request: Request, _: UserDep) -> Response:
-    request.app.state.secrets.delete(KEY_NAME)
+    try:
+        request.app.state.secrets.delete(KEY_NAME)
+    except ReadOnlyError:
+        raise _READ_ONLY from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

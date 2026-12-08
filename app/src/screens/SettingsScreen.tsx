@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { IS_WEB } from "../api/config";
 import { friendlyMessage } from "../api/errors";
 import { useSession, useUser } from "../hooks/useSession";
 import { useApi } from "../hooks/useApi";
 import { changePassword, type StudySettings } from "../services/authService";
 import { createBackup, getBackups, revealInExplorer } from "../services/backupService";
+import { connectCloud, disconnectCloud, downloadMyData, getCloudStatus, sinceText, syncNow, type CloudStatus } from "../services/cloudService";
 import {
   checkAiKey, downloadProgress, getAiStatus, getFillState, getLocalStatus, openWebPage, pullLocalModel, removeAiKey, saveAiKey, setFill,
   type FillState, type LocalStatus,
@@ -114,16 +116,122 @@ export function SettingsScreen() {
 
       <AiPanel />
 
+      <CloudPanel />
+
       <PasswordPanel />
 
-      <BackupPanel />
+      {!IS_WEB && <BackupPanel />}
 
       <div className="panel">
         <h2>Account</h2>
         <p className="muted">Signed in as <strong>{user.username}</strong>.</p>
-        <button type="button" className="secondary" onClick={signOut}>Sign out</button>
+        <div className="form-actions">
+          <button type="button" className="secondary" onClick={signOut}>Sign out</button>
+          {IS_WEB && (
+            <button type="button" className="link-button" onClick={() => void downloadMyData().catch((e: unknown) => setError(friendlyMessage(e)))}>
+              Download my data
+            </button>
+          )}
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Cloud sync: shares progress with the phone app through the free cloud server (docs/cloud.md). */
+function CloudPanel() {
+  const [status, setStatus] = useState<CloudStatus | null>(null);
+  const [url, setUrl] = useState("");
+  const [password, setPassword] = useState("");
+  const [setupCode, setSetupCode] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => getCloudStatus().then((s) => alive && setStatus(s)).catch(() => undefined);
+    load();
+    const timer = window.setInterval(load, 30_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  async function run(label: string, action: () => Promise<CloudStatus | null>, done: (s: CloudStatus | null) => string) {
+    setBusy(label);
+    setMessage(null);
+    try {
+      const next = await action();
+      if (next) setStatus(next);
+      setMessage(next?.last_error ? { ok: false, text: next.last_error } : { ok: true, text: done(next) });
+    } catch (caught) {
+      setMessage({ ok: false, text: friendlyMessage(caught) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function connect(event: FormEvent) {
+    event.preventDefault();
+    void run("connect", () => connectCloud(url, password, setupCode), () => "Connected. Your progress is in the cloud now.").then(() => {
+      setPassword("");
+      setSetupCode("");
+    });
+  }
+
+  if (status === null || !status.available) return null;
+  return (
+    <div className="panel" aria-labelledby="cloud-title">
+      <h2 id="cloud-title">Cloud sync</h2>
+      <p className="muted small">
+        Shares your progress with LiangJie on your phone through your own free cloud server. This PC keeps working
+        offline and catches up when it is back online. Setting up the server is described in <code>docs/cloud.md</code>.
+      </p>
+      {status.connected ? (
+        <>
+          <p className="small">
+            Connected to <strong>{status.url.replace(/^https?:\/\//, "")}</strong>. Last sync {sinceText(status.last_sync_at)}.
+            {status.waiting > 0 && <> {status.waiting} change{status.waiting === 1 ? "" : "s"} waiting to go up.</>}
+          </p>
+          {status.last_error && !message && <p className="form-error" role="status">{status.last_error}</p>}
+          {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+          <div className="form-actions">
+            <button type="button" className="secondary" disabled={busy !== null} onClick={() => void run("sync", syncNow, () => "Up to date.")}>
+              {busy === "sync" ? "Syncing… (the server may take a minute to wake)" : "Sync now"}
+            </button>
+            <button type="button" className="link-button" disabled={busy !== null}
+              onClick={() => void run("off", async () => { await disconnectCloud(); return getCloudStatus(); }, () => "Cloud sync is off. Your progress stays on this PC.")}>
+              Turn off
+            </button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={connect}>
+          <div className="form-grid">
+            <label className="field">
+              <span>Cloud server address</span>
+              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="liangjie-xxxx.onrender.com" required autoComplete="url" />
+            </label>
+            <label className="field">
+              <span>This PC's password</span>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+            </label>
+            <label className="field">
+              <span>Setup code (first time only)</span>
+              <input type="password" value={setupCode} onChange={(e) => setSetupCode(e.target.value)} autoComplete="off" />
+            </label>
+          </div>
+          <p className="muted small">The cloud account uses the same username and password as this PC.</p>
+          {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+          <div className="form-actions">
+            <button type="submit" className="start" disabled={busy !== null}>
+              {busy === "connect" ? "Connecting… (the server may take a minute to wake)" : "Connect"}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -234,6 +342,30 @@ function AiPanel() {
 
   if (status.state !== "ready") return null;
   const s = status.data;
+  if (IS_WEB) {
+    // The phone uses Gemini through the cloud server, with the key kept in the host's settings.
+    return (
+      <div className="panel">
+        <h2>AI tutor</h2>
+        <p className="muted small">
+          On your phone, Lín lǎoshī and the AI stories use Gemini through your cloud server. The key stays in the
+          server's settings and never comes to this phone. The free model on your PC answers when you study there.
+        </p>
+        <p className="small">
+          {s.has_key ? <>Used today: {s.used_today} of {s.daily_limit} Gemini requests.</> : <>No Gemini key is set on the cloud server yet (Render dashboard, Environment).</>}
+        </p>
+        {message && <p className={message.ok ? "form-saved" : "form-error"} role="status">{message.text}</p>}
+        {s.has_key && (
+          <div className="form-actions">
+            <button type="button" className="secondary" disabled={busy}
+              onClick={() => void run(async () => `Gemini answered: ${(await checkAiKey()).reply}`)}>
+              {busy ? "Working…" : "Test"}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
   const chosenModel = model ?? s.model;
   const chosenLimit = limit ?? s.daily_limit;
   const PROVIDERS = [

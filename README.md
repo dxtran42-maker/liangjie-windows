@@ -57,6 +57,10 @@ plan's Level 5 samples. The plan has no week calendar for Level 5 courses 7 and
 8, so those weeks follow the plan's focus for each course and are the app's own
 design. Change level in Settings when you pass a level's final self-test.
 
+The server can also run in **cloud mode** as a free shared copy for the phone
+companion app (Postgres on Neon, hosted on Render). See
+[docs/cloud.md](docs/cloud.md) for what changes and the one-time setup.
+
 ## Install (the easy way)
 
 1. On GitHub, open **Actions > Windows installer > Run workflow**. When it

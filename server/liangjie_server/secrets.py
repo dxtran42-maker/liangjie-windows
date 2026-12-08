@@ -81,6 +81,26 @@ class KeyringStore:
             pass
 
 
+class ReadOnlyError(RuntimeError):
+    """The secret is set in the host's settings and cannot be changed from the app."""
+
+
+class EnvStore:
+    """Cloud: secrets come from the host's secret settings (environment variables), read-only."""
+
+    def __init__(self, values: dict[str, str]) -> None:
+        self._values = {name: value for name, value in values.items() if value}
+
+    def get(self, name: str) -> str | None:
+        return self._values.get(name)
+
+    def set(self, name: str, value: str) -> None:
+        raise ReadOnlyError(name)
+
+    def delete(self, name: str) -> None:
+        raise ReadOnlyError(name)
+
+
 def make_store(kind: str, data_dir: Path) -> SecretStore:
     if kind == "memory":
         return MemoryStore()

@@ -47,6 +47,20 @@ def _local_ready(request: Request, user: User) -> tuple[bool, str]:
     return True, ""
 
 
+def daily_limit(request: Request, user: User) -> int:
+    """The learner's own daily limit; in the cloud never above the server's ceiling."""
+    limit = int(user_settings(user)["ai_daily_limit"])
+    settings = request.app.state.settings
+    return min(limit, settings.ai_daily_cap) if settings.cloud else limit
+
+
+def provider_for(request: Request, user: User) -> str:
+    """The AI to use: the learner's choice on the PC; always Gemini on the cloud server."""
+    if request.app.state.settings.cloud:
+        return "gemini"
+    return user_settings(user).get("ai_provider", "auto")
+
+
 def get_key(request: Request) -> str | None:
     return request.app.state.secrets.get(KEY_NAME)
 
@@ -61,7 +75,7 @@ def ask(request: Request, session: Session, user: User, kind: str, system: str, 
     502: a bad key or reply; 503: the AI can't be reached.
     """
     settings = user_settings(user)
-    provider = provider or settings.get("ai_provider", "auto")
+    provider = "gemini" if request.app.state.settings.cloud else (provider or provider_for(request, user))
     key = get_key(request) if provider != "local" else None
     if provider in ("local", "auto"):
         ready, why = (False, "The model on this PC can't hear recordings. Type your answer, or add a Gemini key.") \
@@ -82,7 +96,7 @@ def ask(request: Request, session: Session, user: User, kind: str, system: str, 
                                 "Set up the AI tutor in Settings: download the free model for this PC, or add a Gemini key.")
     if not key:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Add your Gemini key in Settings to use this.")
-    limit = int(settings["ai_daily_limit"])
+    limit = daily_limit(request, user)
     if used_today(session, user) >= limit:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             detail=f"You have used today's {limit} Gemini requests. Change the limit in Settings, or carry on tomorrow.")

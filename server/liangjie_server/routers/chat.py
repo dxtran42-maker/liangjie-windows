@@ -19,7 +19,7 @@ from ..tutor_context import describe, learner_context
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 HISTORY = 24
-AUDIO_TYPES = {"audio/webm", "audio/ogg", "audio/wav", "audio/mp4", "audio/mpeg"}
+AUDIO_TYPES = {"audio/webm", "audio/ogg", "audio/wav", "audio/mp4", "audio/mpeg", "audio/aac"}  # mp4/aac: iPhone
 
 
 class Line(BaseModel):

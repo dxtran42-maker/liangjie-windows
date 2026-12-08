@@ -1,5 +1,5 @@
 def test_status_reports_no_users_on_a_fresh_install(client):
-    assert client.get("/v1/auth/status").json() == {"has_users": False}
+    assert client.get("/v1/auth/status").json()["has_users"] is False
 
 
 def test_register_then_login(client):
@@ -9,7 +9,7 @@ def test_register_then_login(client):
     assert body["token_type"] == "bearer"
     assert body["user"]["username"] == "viet"
     assert body["user"]["settings"]["daily_minutes"] == 45
-    assert client.get("/v1/auth/status").json() == {"has_users": True}
+    assert client.get("/v1/auth/status").json()["has_users"] is True
 
     login = client.post("/v1/auth/login", json={"username": "VIET", "password": "correct horse"})
     assert login.status_code == 200

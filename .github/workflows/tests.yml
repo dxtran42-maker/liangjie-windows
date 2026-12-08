@@ -19,6 +19,60 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: python -m pytest -q
 
+  server-postgres:
+    # The same tests against Postgres, the database the cloud server uses.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: liangjie
+          POSTGRES_PASSWORD: liangjie
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      LIANGJIE_TEST_POSTGRES: postgresql://liangjie:liangjie@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cloud]"
+      - run: python -m pytest -q
+
+  cloud-image:
+    # The cloud server's container builds and answers its health check.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: liangjie
+          POSTGRES_PASSWORD: liangjie
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/Dockerfile -t liangjie-cloud .
+      - run: |
+          docker run -d --name cloud --network host -m 512m -e PORT=10000 \
+            -e LIANGJIE_DATABASE_URL=postgres://liangjie:liangjie@localhost:5432/postgres \
+            -e LIANGJIE_JWT_SECRET=ci-only-signing-key-0123456789abcdefghij \
+            liangjie-cloud
+          for i in $(seq 1 30); do curl -sf localhost:10000/v1/health && break; sleep 2; done
+          curl -sf localhost:10000/v1/health
+          # The phone app is served too, with its service worker and manifest.
+          curl -sf localhost:10000/ | grep -q '<div id="root">'
+          curl -sf localhost:10000/manifest.webmanifest | grep -q LiangJie
+          curl -sf localhost:10000/sw.js > /dev/null
+      - if: failure()
+        run: docker logs cloud
+
   app:
     runs-on: ubuntu-latest
     defaults:
@@ -34,3 +88,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build:web

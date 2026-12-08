@@ -1,4 +1,4 @@
-"""Database engine, sessions and migrations (SQLite through SQLAlchemy)."""
+"""Database engine, sessions and migrations: SQLite on the PC, Postgres in the cloud."""
 
 from pathlib import Path
 
@@ -9,8 +9,21 @@ from sqlalchemy import Engine, create_engine, event, text
 _PACKAGE_DIR = Path(__file__).resolve().parent
 
 
+def normalise_url(database_url: str) -> str:
+    """Hosts hand out postgres:// addresses; SQLAlchemy wants the psycopg 3 driver named."""
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg://" + database_url[len(prefix) :]
+    return database_url
+
+
 def make_engine(database_url: str) -> Engine:
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    database_url = normalise_url(database_url)
+    if database_url.startswith("sqlite"):
+        engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    else:
+        # A free cloud database sleeps when idle and drops connections: check each one before use.
+        engine = create_engine(database_url, pool_pre_ping=True, pool_size=3, max_overflow=2, pool_recycle=240)
 
     if engine.dialect.name == "sqlite":
 
@@ -28,7 +41,8 @@ def run_migrations(database_url: str) -> None:
     """Bring the database schema up to date. Safe to run on every start."""
     config = Config(str(_PACKAGE_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(_PACKAGE_DIR / "migrations"))
-    config.set_main_option("sqlalchemy.url", database_url)
+    # ConfigParser treats % as interpolation, and passwords in URLs are percent-encoded.
+    config.set_main_option("sqlalchemy.url", normalise_url(database_url).replace("%", "%%"))
     command.upgrade(config, "head")
 
 

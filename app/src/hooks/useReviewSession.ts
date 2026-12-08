@@ -5,7 +5,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { friendlyMessage } from "../api/errors";
-import { getDueCards, reviewCard, type Card, type Rating } from "../services/cardsService";
+import type { Card, Rating } from "../services/cardsService";
+import { getDueCards, reviewCard } from "../services/reviewDeck";
 
 export interface ReviewState {
   status: "loading" | "reviewing" | "done" | "error";
@@ -56,7 +57,7 @@ export function useReviewSession() {
     if (!card || !state.revealed || busy.current) return;
     busy.current = true;
     try {
-      const updated = await reviewCard(card.id, rating, performance.now() - shownAt.current);
+      const updated = await reviewCard(card, rating, performance.now() - shownAt.current);
       const queue = nextQueue(state.queue, card, rating, updated);
       shownAt.current = performance.now();
       setState((s) => ({

@@ -41,7 +41,8 @@ export const getDeckSummary = () => apiRequest("/cards/summary", { schema: summa
 export const getNewWords = (limit = 4) => apiRequest(`/cards/new?limit=${limit}`, { schema: z.array(wordSchema) });
 export const addCards = (wordIds: number[]) =>
   apiRequest("/cards", { method: "POST", body: { word_ids: wordIds }, schema: z.array(cardSchema) });
-export const getDueCards = (limit = 100) => apiRequest(`/cards/due?limit=${limit}`, { schema: z.array(cardSchema) });
+export const getDueCards = (limit = 100, aheadHours = 0) =>
+  apiRequest(`/cards/due?limit=${limit}${aheadHours ? `&ahead_hours=${aheadHours}` : ""}`, { schema: z.array(cardSchema) });
 export const reviewCard = (cardId: number, rating: Rating, durationMs: number) =>
   apiRequest(`/cards/${cardId}/review`, {
     method: "POST",

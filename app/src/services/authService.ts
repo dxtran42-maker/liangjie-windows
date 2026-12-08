@@ -31,7 +31,11 @@ const tokenSchema = z.object({
   user: userSchema,
 });
 
-const authStatusSchema = z.object({ has_users: z.boolean() });
+const authStatusSchema = z.object({
+  has_users: z.boolean(),
+  can_register: z.boolean().default(true),
+  cloud: z.boolean().default(false),
+});
 
 export type StudySettings = z.output<typeof studySettingsSchema>;
 export type User = z.output<typeof userSchema>;
@@ -52,6 +56,9 @@ export const register = (username: string, password: string, displayName: string
     body: { username, password, display_name: displayName },
     schema: tokenSchema,
   });
+
+/** The phone app: the server clears its sign-in cookie. */
+export const logout = () => apiRequest("/auth/logout", { method: "POST", schema: z.null() });
 
 export const refreshToken = () => apiRequest("/auth/refresh", { method: "POST", schema: tokenSchema });
 
