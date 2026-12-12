@@ -63,15 +63,27 @@ same username and password, then uploads your progress. After that the PC
 syncs by itself about 20 seconds after each change, every 5 minutes while
 LiangJie is open, and when you press **Sync now**.
 
-### 4. Put LiangJie on your phone
+### 4. Put LiangJie on your iPhone
 
-Open the Render address in your phone's browser and sign in with your usual
-username and password.
+1. Open **Safari** (not a Private tab) and go to your Render address, for
+   example `https://liangjie-xxxx.onrender.com`. If the server was asleep,
+   the first load takes about a minute.
+2. Tap the **Share** button (the square with an arrow), scroll down and tap
+   **Add to Home Screen**. Leave **Open as Web App** switched on, keep the
+   name **LiangJie** and tap **Add**.
+3. Open LiangJie from its **Home Screen icon** and sign in there with your
+   usual username and password. The Home Screen app keeps its own sign-in,
+   separate from Safari, so signing in inside Safari does not carry over.
+4. The first time you use the tone lab or Talk with Lín lǎoshī, tap
+   **Allow** when iPhone asks for the microphone. If you tapped Don't Allow,
+   remove the app and add it again.
 
-- **iPhone (Safari):** Share > **Add to Home Screen**. Use it from the Home
-  Screen icon: iPhone keeps an installed app's offline copy, but may clear a
-  plain Safari tab's after a week without use.
-- **Android (Chrome):** menu > **Install app** (or **Add to Home screen**).
+Always open LiangJie from the Home Screen icon: iPhone keeps an installed
+app's offline copy, but may clear a plain Safari tab's after a week without
+use. To sign out or remove it, use **More > Settings > Sign out**, or press
+and hold the icon and tap **Remove App**.
+
+(On Android, use Chrome: menu > **Install app**.)
 
 The app keeps the next three days of flashcards on the phone. Reviews you do
 with no signal are kept on the phone and sent as soon as it is back online;
