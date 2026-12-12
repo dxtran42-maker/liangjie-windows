@@ -27,10 +27,10 @@ them into a chat.
 
 1. Go to [neon.com](https://neon.com) and choose **Sign up > Continue with
    GitHub**. Stay on the **Free** plan; do not add a card.
-2. Create a project named `liangjie`, Postgres 16 or newer. Pick the region
-   that matches the Render region below (for example **AWS US West 2 (Oregon)**
-   with Render's `oregon`, or **AWS Asia Pacific 1 (Singapore)** with
-   `singapore`).
+2. Create a project named `liangjie`, Postgres 16 or newer. For the region
+   pick **AWS Asia Pacific 1 (Singapore)**, the closest to Adelaide; it
+   matches Render's `singapore` region in `render.yaml`, so the server and
+   database sit side by side.
 3. On the project dashboard choose **Connect**, turn **Connection pooling
    off**, and copy the connection string. It starts with `postgresql://` and
    ends with `?sslmode=require`. Keep the tab open for step 2.
@@ -41,8 +41,9 @@ them into a chat.
    add a card.
 2. Allow Render to see the `liangjie-windows` repository when GitHub asks.
 3. Choose **New > Blueprint**, pick the repository, and Render reads
-   `render.yaml`. (To use another region, change `region:` in that file
-   first; it cannot be changed later.)
+   `render.yaml`, which puts the server in **Singapore**. (A Render region
+   cannot be changed later; to use another one, change `region:` in that
+   file first and pick the matching Neon region.)
 4. Render asks for three values:
    - `LIANGJIE_DATABASE_URL`: the Neon connection string from step 1.
    - `LIANGJIE_SETUP_CODE`: a passphrase you make up, at least four words.
