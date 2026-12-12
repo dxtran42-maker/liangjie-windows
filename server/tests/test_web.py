@@ -1,5 +1,7 @@
 """The phone app on the cloud server: cookie sign-in, the served app, offline pushes."""
 
+from datetime import UTC, datetime
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -75,7 +77,7 @@ def test_offline_reviews_are_sent_without_pulling_everything(phone):
     word = phone.get("/v1/cards/new", headers=WEB).json()[0]
     card = phone.post("/v1/cards", json={"word_ids": [word["id"]]}, headers=WEB).json()[0]
     review = {"type": "review", "key": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "word": word["simplified"], "rating": 3,
-              "duration_ms": 800, "reviewed_at": "2026-12-07T08:00:00+00:00"}
+              "duration_ms": 800, "reviewed_at": datetime.now(UTC).isoformat()}
     body = phone.post("/v1/sync", json={"cursor": 0, "changes": [review], "pull": False}, headers=WEB).json()
     assert body["applied"] == 1 and body["changes"] == []
     due = phone.get("/v1/cards/due", params={"ahead_hours": 48}, headers=WEB).json()
