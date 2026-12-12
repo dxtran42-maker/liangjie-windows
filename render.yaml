@@ -6,8 +6,8 @@ services:
     name: liangjie
     runtime: docker
     plan: free
-    # Pick the region nearest you, and create the Neon database in the matching region.
-    region: oregon
+    # Singapore is the closest Render region to Adelaide; the Neon database is in AWS Singapore too.
+    region: singapore
     dockerContext: .
     dockerfilePath: ./server/Dockerfile
     healthCheckPath: /v1/health
